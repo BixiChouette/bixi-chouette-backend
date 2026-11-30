@@ -24,8 +24,7 @@ export class SilverTrip {
   duration!: number;
 }
 
-export const SilverTripSchema =
-  SchemaFactory.createForClass(SilverTrip);
+export const SilverTripSchema = SchemaFactory.createForClass(SilverTrip);
 
 SilverTripSchema.index({ start_time: -1 });
 SilverTripSchema.index({ start_arrondissement: 1, start_time: -1 });

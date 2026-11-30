@@ -5,7 +5,7 @@ import { UsersService } from './users.service';
 
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) { }
+  constructor(private readonly usersService: UsersService) {}
 
   @Post()
   createUser(@Body() dto: CreateUserDto) {
@@ -16,5 +16,4 @@ export class UsersController {
   findOneUserById(@Body() dto: FindUserDto) {
     return this.usersService.findOneUserByEmail(dto);
   }
-
 }

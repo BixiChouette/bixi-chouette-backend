@@ -50,7 +50,7 @@ import { UsersModule } from './users/users.module';
   ],
   controllers: [AppController],
   providers: [
-    AppService, 
+    AppService,
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
     { provide: APP_GUARD, useClass: ThrottlerGuard },
   ],

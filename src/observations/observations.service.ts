@@ -11,7 +11,7 @@ export class ObservationsService {
   constructor(
     @InjectModel(BronzeTrip.name)
     private bronzeModel: Model<BronzeTrip>,
-  ) { }
+  ) {}
 
   async importCsv(cheminFichier: string, nomFichier: string) {
     console.log(`Importation continue de : ${nomFichier}`);
@@ -30,15 +30,20 @@ export class ObservationsService {
 
       paquet.push({
         rawData: ligne,
-        observation_hash: crypto.createHash('md5').update(JSON.stringify(ligne)).digest('hex'),
+        observation_hash: crypto
+          .createHash('md5')
+          .update(JSON.stringify(ligne))
+          .digest('hex'),
         source_file: nomFichier,
         imported_at: new Date(),
       });
 
-      // Insertion par lots de 5 000 
+      // Insertion par lots de 5 000
       if (paquet.length >= 5000) {
         try {
-          await this.bronzeModel.collection.insertMany(paquet, { ordered: false });
+          await this.bronzeModel.collection.insertMany(paquet, {
+            ordered: false,
+          });
         } catch (e) {
           // Ignore les doublons déjà présents
         }
@@ -55,7 +60,9 @@ export class ObservationsService {
     // Insérer le dernier lot restant
     if (paquet.length > 0) {
       try {
-        await this.bronzeModel.collection.insertMany(paquet, { ordered: false });
+        await this.bronzeModel.collection.insertMany(paquet, {
+          ordered: false,
+        });
       } catch (e) {
         // Ignore les doublons
       }

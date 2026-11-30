@@ -10,5 +10,4 @@ export class GoldStat {
   value!: Record<string, number>;
 }
 
-export const GoldStatSchema =
-  SchemaFactory.createForClass(GoldStat);
+export const GoldStatSchema = SchemaFactory.createForClass(GoldStat);

@@ -1,8 +1,8 @@
-import { IsString, IsEmail, IsNotEmpty } from "class-validator";
+import { IsString, IsEmail, IsNotEmpty } from 'class-validator';
 
 export class FindUserDto {
-    @IsString()
-    @IsEmail()
-    @IsNotEmpty()
-    email!: string;
+  @IsString()
+  @IsEmail()
+  @IsNotEmpty()
+  email!: string;
 }
