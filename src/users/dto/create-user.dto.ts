@@ -1,9 +1,10 @@
-import { IsBoolean, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsEmail, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class CreateUserDto {
     @IsString()
+    @IsEmail()
     @IsNotEmpty()
-    username!: string;
+    email!: string;
 
     @IsString()
     @IsNotEmpty()

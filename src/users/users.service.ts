@@ -1,9 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { CreateUserDto } from './dto/create-user.dto';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { User } from './entities/user.entity';
 import * as bcrypt from 'bcryptjs';
+import { Model } from 'mongoose';
+import { CreateUserDto } from './dto/create-user.dto';
+import { FindUserDto } from './dto/find-user.dto';
+import { User } from './entities/user.entity';
 
 @Injectable()
 export class UsersService {
@@ -20,8 +21,8 @@ export class UsersService {
     return user;
   }
 
-  async findOneUserByEmail(email: string) {
-    const user = await this.userModel.findOne({ email }).exec();
+  async findOneUserByEmail(dto: FindUserDto) {
+    const user = await this.userModel.findOne({ email: dto.email }).exec();
 
     if (!user) throw new NotFoundException('User doesnt exist');
 
