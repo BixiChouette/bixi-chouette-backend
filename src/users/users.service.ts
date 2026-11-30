@@ -1,26 +1,30 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { User } from './entities/user.entity';
+import * as bcrypt from 'bcryptjs';
 
 @Injectable()
 export class UsersService {
-  create(createUserDto: CreateUserDto) {
-    return 'This action adds a new user';
+  constructor(
+    @InjectModel(User.name) private userModel: Model<User>,
+  ) { }
+
+  async createUser(dto: CreateUserDto) {
+    const user = await this.userModel.create({
+      ...dto,
+      password: await bcrypt.hash(dto.password, 10),
+    });
+
+    return user;
   }
 
-  findAll() {
-    return `This action returns all users`;
-  }
+  async findOneUserByEmail(email: string) {
+    const user = await this.userModel.findOne({ email }).exec();
 
-  findOne(id: number) {
-    return `This action returns a #${id} user`;
-  }
+    if (!user) throw new NotFoundException('User doesnt exist');
 
-  update(id: number, updateUserDto: UpdateUserDto) {
-    return `This action updates a #${id} user`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} user`;
+    return user;
   }
 }
