@@ -1,17 +1,28 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import * as fs from 'fs';
 import * as crypto from 'crypto';
 import csv from 'csv-parser';
 import { BronzeTrip } from '../schemas/bronze-trip.schema';
+import { SilverTrip } from 'src/schemas/silver-trip.schema';
+import { CreateObservationDto } from './dto/create-observation.dto';
+import { UpdateObservationDto } from './dto/update-observation.dto';
 
+const OBSERVATION_LIMIT = 100000
+
+function findOrThrow(obs: SilverTrip | null) {
+  if (!obs) throw new NotFoundException('Silver Observation doesn\'t exist')
+  return obs
+}
 @Injectable()
 export class ObservationsService {
   constructor(
-    @InjectModel(BronzeTrip.name)
-    private bronzeModel: Model<BronzeTrip>,
-  ) {}
+    @InjectModel(BronzeTrip.name) private bronzeModel: Model<BronzeTrip>,
+    @InjectModel(SilverTrip.name) private silverModel: Model<SilverTrip>,
+  ) { }
+
+  // Bronze
 
   async importCsv(cheminFichier: string, nomFichier: string) {
     console.log(`Importation continue de : ${nomFichier}`);
@@ -52,7 +63,7 @@ export class ObservationsService {
       }
 
       // Arrêt automatique dès qu'on a 100 000 observations
-      if (totalLus >= 100000) {
+      if (totalLus >= OBSERVATION_LIMIT) {
         break;
       }
     }
@@ -70,4 +81,27 @@ export class ObservationsService {
 
     console.log(`Terminé avec succès ! Total lignes lues : ${totalLus}`);
   }
+
+  // Silver
+
+  async createObservation(dto: CreateObservationDto): Promise<SilverTrip> {
+    return await this.silverModel.create(dto)
+  }
+
+  async findObservationById(id: string): Promise<SilverTrip> {
+    return findOrThrow(await this.silverModel.findById(id).exec())
+  }
+
+  async findAllObservations(): Promise<SilverTrip[]> {
+    return await this.silverModel.find().exec()
+  }
+
+  async updateObservation(id: string, dto: UpdateObservationDto): Promise<SilverTrip> {
+    return findOrThrow(await this.silverModel.findByIdAndUpdate(id, dto, { returnDocument: 'after' }))
+  }
+
+  async removeObservation(id: string): Promise<SilverTrip> {
+    return findOrThrow(await this.silverModel.findByIdAndDelete(id).exec())
+  }
+
 }
