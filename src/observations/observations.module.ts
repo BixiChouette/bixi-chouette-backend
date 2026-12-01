@@ -7,11 +7,15 @@ import { ObservationsController } from './observations.controller';
 @Module({
   imports: [
     MongooseModule.forFeature([
-      { name: BronzeTrip.name, schema: BronzeTripSchema, collection: 'bronze_trips' },
+      {
+        name: BronzeTrip.name,
+        schema: BronzeTripSchema,
+        collection: 'bronze_trips',
+      },
     ]),
   ],
   providers: [ObservationsService],
   exports: [ObservationsService],
   controllers: [ObservationsController],
 })
-export class ObservationsModule { }
+export class ObservationsModule {}

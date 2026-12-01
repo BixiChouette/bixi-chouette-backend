@@ -1,10 +1,11 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe, VersioningType } from '@nestjs/common';
 import { AppModule } from './app.module';
+import helmet from 'helmet';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  // Préfixe global des routes
+  app.use(helmet());
   app.setGlobalPrefix('api');
 
   // Versionnage de l'API : /api/v1

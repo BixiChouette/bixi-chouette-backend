@@ -1,6 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
-
 @Schema({ collection: 'bronze_trips' })
 export class BronzeTrip {
   // Données originales du trajet BIXI
@@ -20,6 +19,4 @@ export class BronzeTrip {
   imported_at!: Date;
 }
 
-export const BronzeTripSchema =
-  SchemaFactory.createForClass(BronzeTrip);
-
+export const BronzeTripSchema = SchemaFactory.createForClass(BronzeTrip);
