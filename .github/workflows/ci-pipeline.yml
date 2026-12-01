@@ -25,21 +25,16 @@ jobs:
         run: npm run lint
 
       - name: Lancer les tests avec jest
-        run: npm run test:cov
+        run: npm run test:all
 
+      - name: Publier le rapport de tests
       - uses: actions/upload-artifact@v4
         with:
           name: test_coverage
-          path: coverage/Icov-report/index.html
+          path: test/coverage/lcov-report/index.html
 
       - name: Construire un build
         run: npm run build
-
-      - name: Publier le rapport de tests
-        uses: actions/upload-artifact@v5
-        with:
-          name: rapport-tests
-          path: coverage/Icov-report/index.html
 
       - name: Publier le build
         uses: actions/upload-artifact@v5
