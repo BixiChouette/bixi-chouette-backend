@@ -1,4 +1,26 @@
-import { Controller } from '@nestjs/common';
+import { Body, Controller, Get, Post, Request, UseGuards } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
+import { type Request as ExpressRequest } from 'express';
+import { AuthService } from './auth.service';
+import { LoginResponseDto } from './dto/login-response.dto';
+import { LoginDto } from './dto/login.dto';
 
 @Controller('auth')
-export class AuthController {}
+export class AuthController {
+    constructor(private readonly authService: AuthService) { }
+
+    @Post('login')
+    async login(@Body() dto: LoginDto): Promise<LoginResponseDto> {
+        const user = await this.authService.validateUser(
+            dto.email,
+            dto.password,
+        );
+        return this.authService.login(user);
+    }
+
+    @UseGuards(AuthGuard('jwt'))
+    @Get('profile')
+    getProfile(@Request() req: ExpressRequest) {
+        return req.user;
+    }
+}
