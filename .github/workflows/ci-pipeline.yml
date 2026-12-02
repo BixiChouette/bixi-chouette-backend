@@ -28,7 +28,7 @@ jobs:
         run: npm run test:all
 
       - name: Publier le rapport de tests
-      - uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v4
         with:
           name: test_coverage
           path: test/coverage/lcov-report/index.html

@@ -43,38 +43,43 @@ describe('UsersController', () => {
         await moduleRef.close();
     });
 
-    it('POST /users creates a user with a hashed password', async () => {
-        const plainPassword = 'SuperSecretPassword123!';
-        const payload: CreateUserDto = {
-            email: 'alice@example.com',
-            password: plainPassword,
-        } as CreateUserDto;
+    describe('createUser()', () => {
+        it('POST /users creates a user with a hashed password', async () => {
+            const plainPassword = 'SuperSecretPassword123!';
+            const payload: CreateUserDto = {
+                email: 'alice@example.com',
+                password: plainPassword,
+            } as CreateUserDto;
 
-        const res = await userController.createUser(payload);
+            const res = await userController.createUser(payload);
 
-        expect(res.email).toBe('alice@example.com');
-        expect(res.password).toBeDefined();
-        expect(res.password).not.toBe(plainPassword);
-        expect(await bcrypt.compare(plainPassword, res.password)).toBe(true);
-        expect(res.isAdmin).toBe(false);
+            expect(res.email).toBe('alice@example.com');
+            expect(res.password).toBeDefined();
+            expect(res.password).not.toBe(plainPassword);
+            expect(await bcrypt.compare(plainPassword, res.password)).toBe(true);
+            expect(res.isAdmin).toBe(false);
+        });
     });
 
-    it('GET /users returns an existing user', async () => {
-        await userController.createUser({
-            email: 'alice@example.com',
-            password: 'SuperSecretPassword123!',
-        } as CreateUserDto);
+    describe('findOneUserById()', () => {
+        it('GET /users returns an existing user', async () => {
+            await userController.createUser({
+                email: 'alice@example.com',
+                password: 'SuperSecretPassword123!',
+            } as CreateUserDto);
 
-        const payload: FindUserDto = { email: 'alice@example.com' };
-        const res = await userController.findOneUserById(payload);
+            const payload: FindUserDto = { email: 'alice@example.com' };
+            const res = await userController.findOneUserById(payload);
 
-        expect(res.email).toBe('alice@example.com');
+            expect(res.email).toBe('alice@example.com');
+        });
+
+        it('GET /users throws NotFoundException when user does not exist', async () => {
+            const payload: FindUserDto = { email: 'not_found@example.com' };
+
+            await expect(userController.findOneUserById(payload)).rejects.toThrow(NotFoundException);
+            await expect(userController.findOneUserById(payload)).rejects.toThrow('User doesnt exist');
+        });
     });
 
-    it('GET /users throws NotFoundException when user does not exist', async () => {
-        const payload: FindUserDto = { email: 'not_found@example.com' };
-
-        await expect(userController.findOneUserById(payload)).rejects.toThrow(NotFoundException);
-        await expect(userController.findOneUserById(payload)).rejects.toThrow('User doesnt exist');
-    });
 });
