@@ -4,7 +4,6 @@ import * as bcrypt from 'bcryptjs';
 import { UserDocument } from 'src/schemas/user.schema';
 import { UsersService } from 'src/users/users.service';
 import { Payload } from './model/payload.model';
-import { Request } from 'express';
 
 @Injectable()
 export class AuthService {
@@ -33,10 +32,4 @@ export class AuthService {
         };
         return { access_token: this.jwtService.sign(payload) };
     }
-
-    // getProfile(req: Request) {
-    //     const user: User = req.user
-
-    //     return req.user?.email ?? 'No one is logged in';
-    // }
 }
