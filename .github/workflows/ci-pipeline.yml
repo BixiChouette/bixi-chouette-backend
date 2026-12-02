@@ -18,6 +18,8 @@ jobs:
 
     env:
       MONGODB_URI: mongodb://localhost:27017/bixi_chouette_test
+      JWT_SECRET: ci-test-secret
+      EXPIRES_IN: 1h
 
     steps:
       - uses: actions/checkout@v5
