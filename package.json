@@ -15,11 +15,11 @@
     "start:prod": "node dist/main",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "test": "jest --setupFiles dotenv/config",
-    "test:watch": "jest --setupFiles dotenv/config --watch",
-    "test:cov": "jest --setupFiles dotenv/config --coverage",
+    "test:watch": "jest --watch",
+    "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --setupFiles dotenv/config --config ./test/jest-e2e.json",
-    "test:all": "jest --setupFiles dotenv/config --coverage && jest --config ./test/jest-e2e.json"
+    "test:e2e": "jest --config ./test/jest-e2e.json",
+    "test:all": "jest --config ./test/jest-e2e.json && jest --coverage"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
@@ -73,7 +73,7 @@
       "ts"
     ],
     "setupFiles": [
-      "src/../test/setup-env.ts"
+      "<rootDir>/../test/setup-env.ts"
     ],
     "rootDir": "src",
     "testRegex": ".*\\.spec\\.ts$",
@@ -84,9 +84,15 @@
       "**/*.(t|j)s"
     ],
     "coverageDirectory": "../coverage",
+    "coverageThreshold": {
+      "global": {
+        "branches": 65,
+        "lines": 70
+      }
+    },
     "testEnvironment": "node",
     "transformIgnorePatterns": [
-      "/node_modules/(?!.*)"
+      "/node_modules/(?!(@nestjs/mongoose|@nestjs/config)/)"
     ]
   }
 }
