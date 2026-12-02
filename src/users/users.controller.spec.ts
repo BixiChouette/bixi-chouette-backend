@@ -1,27 +1,46 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { HttpStatus, INestApplication } from '@nestjs/common';
-import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
-import { MongooseModule } from '@nestjs/mongoose';
-import { MongoMemoryServer } from 'mongodb-memory-server';
-import request from 'supertest';
+import { NotFoundException } from '@nestjs/common';
+import { MongooseModule, getModelToken } from '@nestjs/mongoose';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from '@jest/globals';
 import * as bcrypt from 'bcryptjs';
-import { UsersModule } from '../users/users.module';
-import { CreateUserDto } from '../users/dto/create-user.dto';
+import { Model } from 'mongoose';
+import { CreateUserDto } from './dto/create-user.dto';
+import { FindUserDto } from './dto/find-user.dto';
+import { User, UserSchema } from '../schemas/user.schema';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
-import { beforeEach } from 'node:test';
-import { FindUserDto } from './dto/find-user.dto';
 
 describe('UsersController', () => {
+    let moduleRef: TestingModule;
     let userController: UsersController;
+    let userModel: Model<User>;
 
     beforeAll(async () => {
-        const app: TestingModule = await Test.createTestingModule({
+        const uri = process.env.MONGODB_URI;
+        if (!uri) {
+            throw new Error('MONGODB_URI is not set');
+        }
+
+        moduleRef = await Test.createTestingModule({
+            imports: [
+                MongooseModule.forRoot(uri),
+                MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
+            ],
             controllers: [UsersController],
             providers: [UsersService],
         }).compile();
 
-        userController = app.get<UsersController>(UsersController);
+        userController = moduleRef.get(UsersController);
+        userModel = moduleRef.get<Model<User>>(getModelToken(User.name));
+    });
+
+    beforeEach(async () => {
+        await userModel.deleteMany({});
+    });
+
+    afterAll(async () => {
+        await userModel.deleteMany({});
+        await moduleRef.close();
     });
 
     it('POST /users creates a user with a hashed password', async () => {
@@ -41,20 +60,21 @@ describe('UsersController', () => {
     });
 
     it('GET /users returns an existing user', async () => {
-        const payload: CreateUserDto = {
-            email: 'alice@example.com'
-        } as FindUserDto;
-        const res = await userController.findOneUserById({"email": 'alice@example.com'});
+        await userController.createUser({
+            email: 'alice@example.com',
+            password: 'SuperSecretPassword123!',
+        } as CreateUserDto);
 
-        expect(res.body.email).toBe('alice@example.com');
+        const payload: FindUserDto = { email: 'alice@example.com' };
+        const res = await userController.findOneUserById(payload);
+
+        expect(res.email).toBe('alice@example.com');
     });
 
-    it('GET /users returns 404 when user does not exist', async () => {
-        const res = await request(app.getHttpServer())
-            .get('/test-users/by-email')
-            .query({ email: 'missing@example.com' })
-            .expect(HttpStatus.NOT_FOUND);
+    it('GET /users throws NotFoundException when user does not exist', async () => {
+        const payload: FindUserDto = { email: 'not_found@example.com' };
 
-        expect(res.body.message).toBe('User doesnt exist');
+        await expect(userController.findOneUserById(payload)).rejects.toThrow(NotFoundException);
+        await expect(userController.findOneUserById(payload)).rejects.toThrow('User doesnt exist');
     });
 });
