@@ -13,7 +13,7 @@ export class AuthService {
     ) { }
 
     // Valider un utilisateur
-    async validateUser(email: string, password: string): Promise<any> {
+    async validateUser(email: string, password: string): Promise<UserDocument> {
         const user = await this.usersService.findOneUserByEmail({ email: email });
 
         if (!(await bcrypt.compare(password, user.password))) {
