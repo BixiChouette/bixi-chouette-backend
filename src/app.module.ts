@@ -14,6 +14,7 @@ import { AdminModule } from './admin/admin.module';
 import { ObservationsModule } from './observations/observations.module';
 import { APP_FILTER } from '@nestjs/core';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -45,10 +46,11 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
         limit: 100,
       },
     ]),
+    UsersModule,
   ],
   controllers: [AppController],
   providers: [
-    AppService, 
+    AppService,
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
     { provide: APP_GUARD, useClass: ThrottlerGuard },
   ],
