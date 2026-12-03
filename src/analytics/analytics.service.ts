@@ -18,6 +18,60 @@ export interface KpiResponse {
   updated_at: Date | null;
 }
 
+export interface ChartItemResponse {
+  category: string;
+  title: string;
+  type: 'bar' | 'line';
+  labels: string[];
+  datasets: { label: string; data: number[] }[];
+}
+
+export interface ChartsResponse {
+  data: ChartItemResponse[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  updated_at: Date | null;
+}
+
+// Configuration simple des 4 graphiques Gold (Q1 a Q4)
+const GRAPHIQUES_GOLD = [
+  {
+    category: 'top_arrondissements',
+    title: 'Quartiers de depart les plus populaires',
+    type: 'bar' as const,
+    label: 'Nombre de trajets',
+    triNumerique: false,
+    limiteElements: 10,
+  },
+  {
+    category: 'utilisation_par_heure',
+    title: "Utilisation selon l'heure de la journee",
+    type: 'line' as const,
+    label: 'Trajets par heure',
+    triNumerique: true,
+    limiteElements: 24,
+  },
+  {
+    category: 'top_destinations',
+    title: "Top 20 des stations d'arrivee",
+    type: 'bar' as const,
+    label: 'Nombre de trajets',
+    triNumerique: false,
+    limiteElements: 20,
+  },
+  {
+    category: 'utilisation_par_mois',
+    title: 'Utilisation par mois',
+    type: 'bar' as const,
+    label: 'Trajets par mois',
+    triNumerique: true,
+    limiteElements: 12,
+  },
+];
+
 @Injectable()
 export class AnalyticsService {
   constructor(
@@ -176,6 +230,67 @@ export class AnalyticsService {
       totalTrajets,
       dureeMoyenneMinutes,
       topArrondissement,
+      updated_at: this.trouverDerniereMaj(docs),
+    };
+  }
+
+  // Renvoie les donnees des graphiques Q1 a Q4 deja pretes pour Chart.js
+  async getCharts(filter: AnalyticsFilterDto): Promise<ChartsResponse> {
+    const configs = filter.category
+      ? GRAPHIQUES_GOLD.filter((g) => g.category === filter.category)
+      : GRAPHIQUES_GOLD;
+
+    const categories = configs.map((c) => c.category);
+    const docs = await this.trouverStatsGold(categories, filter);
+
+    const graphiques: ChartItemResponse[] = [];
+    for (const config of configs) {
+      const docsCategorie = docs.filter((d) => d.category === config.category);
+      if (docsCategorie.length === 0) {
+        continue;
+      }
+
+      const valeursFusionnees = this.fusionnerValeurs(docsCategorie);
+      const entrees = Object.entries(valeursFusionnees);
+
+      // On trie par numero (heures 0-23, mois 1-12) ou du plus grand au plus petit
+      if (config.triNumerique) {
+        entrees.sort((a, b) => Number(a[0]) - Number(b[0]));
+      } else {
+        entrees.sort((a, b) => b[1] - a[1]);
+      }
+
+      const entreesLimitees = entrees.slice(0, config.limiteElements);
+
+      graphiques.push({
+        category: config.category,
+        title: config.title,
+        type: config.type,
+        labels: entreesLimitees.map(([cle]) => cle),
+        datasets: [
+          {
+            label: config.label,
+            data: entreesLimitees.map(([, val]) => val),
+          },
+        ],
+      });
+    }
+
+    // Pagination simple de la liste des graphiques
+    const page = filter.page ?? 1;
+    const limit = filter.limit ?? 4;
+    const total = graphiques.length;
+    const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
+    const debut = (page - 1) * limit;
+    const data = graphiques.slice(debut, debut + limit);
+
+    return {
+      data,
+      total,
+      page,
+      limit,
+      totalPages,
+      hasNextPage: page < totalPages,
       updated_at: this.trouverDerniereMaj(docs),
     };
   }
