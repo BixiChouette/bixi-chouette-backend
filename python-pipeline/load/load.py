@@ -1,8 +1,16 @@
+import os
+from datetime import datetime, timezone
+from dotenv import load_dotenv
 from pymongo import MongoClient
 
+load_dotenv()
+
 def get_collection(nom):
-    client = MongoClient("mongodb://localhost:27017")
-    return client["bixi_chouette"][nom]
+    # On utilise l'adresse MongoDB du fichier .env ou localhost par défaut
+    uri = os.getenv("MONGODB_URI", "mongodb://localhost:27017")
+    client = MongoClient(uri)
+    db = client.get_default_database(default="bixi_chouette")
+    return db[nom]
 
 def charger_silver(df, taille_lot=5000):
     if df.empty:
