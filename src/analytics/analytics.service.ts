@@ -171,7 +171,13 @@ export class AnalyticsService {
       filter,
     );
 
-    const graphiques = [];
+    const graphiques: {
+      category: string;
+      title: string;
+      type: string;
+      labels: string[];
+      datasets: { label: string; data: number[] }[];
+    }[] = [];
     for (const config of configs) {
       const docsCat = docs.filter((d) => d.category === config.category);
       if (docsCat.length === 0) continue;
