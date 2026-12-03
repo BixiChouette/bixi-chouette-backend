@@ -27,7 +27,7 @@ describe('AnalyticsController', () => {
     controller = module.get<AnalyticsController>(AnalyticsController);
   });
 
-  it('appelle analyticsService.getKpi avec les filtres', async () => {
+  it('appelle analyticsService.getKpi', async () => {
     const reponse = {
       totalTrajets: 500,
       dureeMoyenneMinutes: 12.5,
@@ -36,29 +36,30 @@ describe('AnalyticsController', () => {
     };
     mockGetKpi.mockResolvedValue(reponse);
 
-    const filtre = { startDate: '2025-05-01' };
-    const resultat = await controller.getKpi(filtre);
+    const resultat = await controller.getKpi({ startDate: '2025-05-01' });
 
-    expect(mockGetKpi).toHaveBeenCalledWith(filtre);
+    expect(mockGetKpi).toHaveBeenCalledWith({ startDate: '2025-05-01' });
     expect(resultat).toEqual(reponse);
   });
 
-  it('appelle analyticsService.getCharts avec les filtres', async () => {
+  it('appelle analyticsService.getCharts', async () => {
     const reponse = {
       data: [],
       total: 0,
       page: 1,
       limit: 4,
       totalPages: 0,
-      hasNextPage: false,
       updated_at: null,
     };
     mockGetCharts.mockResolvedValue(reponse);
 
-    const filtre = { category: 'top_arrondissements' };
-    const resultat = await controller.getCharts(filtre);
+    const resultat = await controller.getCharts({
+      category: 'top_arrondissements',
+    });
 
-    expect(mockGetCharts).toHaveBeenCalledWith(filtre);
+    expect(mockGetCharts).toHaveBeenCalledWith({
+      category: 'top_arrondissements',
+    });
     expect(resultat).toEqual(reponse);
   });
 });
