@@ -28,6 +28,19 @@ def charger_silver(df, taille_lot=5000):
 def charger_gold(stats):
     if stats:
         col = get_collection("gold_stats")
+        maintenant = datetime.now(timezone.utc)
         for s in stats:
-            col.update_one({"category": s["category"]}, {"$set": s}, upsert=True)
+            # On sauvegarde avec la catégorie, la période et la date de mise à jour
+            periode = s.get("period", "all")
+            doc = {
+                "category": s["category"],
+                "period": periode,
+                "value": s["value"],
+                "updated_at": maintenant,
+            }
+            col.update_one(
+                {"category": s["category"], "period": periode},
+                {"$set": doc},
+                upsert=True,
+            )
         print(f"{len(stats)} statistiques enregistrées dans gold_stats.")
