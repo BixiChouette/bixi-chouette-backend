@@ -3,6 +3,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { BronzeTrip, BronzeTripSchema } from '../schemas/bronze-trip.schema';
 import { ObservationsService } from './observations.service';
 import { ObservationsController } from './observations.controller';
+import { SilverTrip, SilverTripSchema } from 'src/schemas/silver-trip.schema';
 
 @Module({
   imports: [
@@ -12,10 +13,15 @@ import { ObservationsController } from './observations.controller';
         schema: BronzeTripSchema,
         collection: 'bronze_trips',
       },
+      {
+        name: SilverTrip.name,
+        schema: SilverTripSchema,
+        collection: 'silver_trips',
+      },
     ]),
   ],
   providers: [ObservationsService],
   exports: [ObservationsService],
   controllers: [ObservationsController],
 })
-export class ObservationsModule {}
+export class ObservationsModule { }
