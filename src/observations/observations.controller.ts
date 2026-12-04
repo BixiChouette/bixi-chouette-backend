@@ -1,8 +1,10 @@
 import { Controller, Delete, Get, Patch, Post } from '@nestjs/common';
-import { ObservationsService } from './observations.service';
+import { ObservationsPageOptionsDto } from 'src/common/pagination/dto/observations-page-options.dto';
+import { PageDto } from 'src/common/pagination/dto/page.dto';
 import { SilverTrip } from 'src/schemas/silver-trip.schema';
 import { CreateObservationDto } from './dto/create-observation.dto';
 import { UpdateObservationDto } from './dto/update-observation.dto';
+import { ObservationsService } from './observations.service';
 
 @Controller('observations')
 export class ObservationsController {
@@ -20,8 +22,8 @@ export class ObservationsController {
     }
 
     @Get()
-    findAllObservations(): Promise<SilverTrip[]> {
-        return this.observationsService.findAllObservations()
+    findAllObservations(dto: ObservationsPageOptionsDto): Promise<PageDto<SilverTrip>> {
+        return this.observationsService.findAllObservations(dto)
     }
 
     @Patch()

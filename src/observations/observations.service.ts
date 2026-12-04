@@ -1,11 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import * as fs from 'fs';
 import * as crypto from 'crypto';
 import csv from 'csv-parser';
-import { BronzeTrip } from '../schemas/bronze-trip.schema';
+import * as fs from 'fs';
+import { Model } from 'mongoose';
+import { ObservationsPageOptionsDto } from 'src/common/pagination/dto/observations-page-options.dto';
+import { PageDto } from 'src/common/pagination/dto/page.dto';
 import { SilverTrip } from 'src/schemas/silver-trip.schema';
+import { BronzeTrip } from '../schemas/bronze-trip.schema';
 import { CreateObservationDto } from './dto/create-observation.dto';
 import { UpdateObservationDto } from './dto/update-observation.dto';
 
@@ -93,8 +95,32 @@ export class ObservationsService {
     return findOrThrow(await this.silverModel.findById(id).exec())
   }
 
-  async findAllObservations(): Promise<SilverTrip[]> {
-    return await this.silverModel.find().exec()
+  async findAllObservations(dto: ObservationsPageOptionsDto): Promise<PageDto<SilverTrip>> {
+    const allObs = await this.silverModel.find().exec()
+    const { page, limit, ...dtoFilters } = dto || {};
+
+    const filteredObs = dtoFilters
+      ? allObs.filter((obs) =>
+        Object.entries(dtoFilters).every(([key, value]) => {
+          if (value === undefined) {
+            return true
+          }
+          return obs[key] === value
+        }),
+      )
+      : allObs;
+
+    const start = (page - 1) * limit;
+
+    return {
+      data: filteredObs.slice(start, start + limit),
+      pagination: {
+        page: page,
+        limit: limit,
+        totalItems: filteredObs.length,
+        totalPages: Math.ceil(filteredObs.length / dto.limit),
+      },
+    };
   }
 
   async updateObservation(id: string, dto: UpdateObservationDto): Promise<SilverTrip> {
