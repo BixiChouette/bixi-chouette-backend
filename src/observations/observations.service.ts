@@ -15,6 +15,7 @@ function findOrThrow(obs: SilverTrip | null) {
   if (!obs) throw new NotFoundException('Silver Observation doesn\'t exist')
   return obs
 }
+
 @Injectable()
 export class ObservationsService {
   constructor(
