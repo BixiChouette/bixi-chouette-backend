@@ -6,11 +6,11 @@ import * as fs from 'fs';
 import { Model } from 'mongoose';
 import { ObservationsPageOptionsDto } from 'src/common/pagination/dto/observations-page-options.dto';
 import { PageDto } from 'src/common/pagination/dto/page.dto';
+import { paginate } from 'src/common/pagination/paginate';
 import { SilverTrip } from 'src/schemas/silver-trip.schema';
 import { BronzeTrip } from '../schemas/bronze-trip.schema';
 import { CreateObservationDto } from './dto/create-observation.dto';
 import { UpdateObservationDto } from './dto/update-observation.dto';
-import { paginate } from 'src/common/pagination/paginate';
 
 const OBSERVATION_LIMIT = 100000
 

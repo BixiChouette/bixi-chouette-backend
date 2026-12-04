@@ -17,6 +17,8 @@ export async function paginate<TItem extends Record<string, any>, TDto extends P
     )
 
     const start = (page - 1) * limit;
+    const totalPages = Math.ceil(filteredItems.length / limit)
+    const hasNextPage = page < totalPages
 
     return {
         data: filteredItems.slice(start, start + limit),
@@ -24,7 +26,8 @@ export async function paginate<TItem extends Record<string, any>, TDto extends P
             page: page,
             limit: limit,
             totalItems: filteredItems.length,
-            totalPages: Math.ceil(filteredItems.length / limit),
+            totalPages: totalPages,
+            hasNextPage: hasNextPage
         },
     };
 }

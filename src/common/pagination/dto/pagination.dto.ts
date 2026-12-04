@@ -9,6 +9,8 @@ export class PaginationDto {
 
   readonly totalPages!: number;
 
+  readonly hasNextPage!: boolean;
+
   constructor(pageOptionsDto: PageOptionsDto, itemCount: number) {
     this.page = pageOptionsDto.page;
     this.limit = pageOptionsDto.limit;

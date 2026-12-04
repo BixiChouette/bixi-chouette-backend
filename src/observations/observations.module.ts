@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import { BronzeTrip, BronzeTripSchema } from '../schemas/bronze-trip.schema';
-import { ObservationsService } from './observations.service';
-import { ObservationsController } from './observations.controller';
 import { SilverTrip, SilverTripSchema } from 'src/schemas/silver-trip.schema';
+import { BronzeTrip, BronzeTripSchema } from '../schemas/bronze-trip.schema';
+import { ObservationsController } from './observations.controller';
+import { ObservationsService } from './observations.service';
 
 @Module({
   imports: [
