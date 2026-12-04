@@ -1,6 +1,11 @@
 import { PageOptionsDto } from "./dto/page-options.dto";
 import { PageDto } from "./dto/page.dto";
 
+/**
+ * Transforms an array of items into a paginated response.
+ * @param items Array of items
+ * @param dto Data Transfer Object for the pagination
+ */
 export async function paginate<TItem extends Record<string, any>, TDto extends PageOptionsDto>(
     items: TItem[],
     dto: TDto,
