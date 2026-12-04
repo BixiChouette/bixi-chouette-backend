@@ -4,7 +4,7 @@ import * as crypto from 'crypto';
 import csv from 'csv-parser';
 import * as fs from 'fs';
 import { Model } from 'mongoose';
-import { ObservationsPageOptionsDto } from 'src/common/pagination/dto/observations-page-options.dto';
+import { ObservationsPageOptionsDto } from 'src/observations/dto/observations-page-options.dto';
 import { PageDto } from 'src/common/pagination/dto/page.dto';
 import { paginate } from 'src/common/pagination/paginate';
 import { SilverTrip } from 'src/schemas/silver-trip.schema';

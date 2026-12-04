@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
-import { ObservationsPageOptionsDto } from 'src/common/pagination/dto/observations-page-options.dto';
+import { ObservationsPageOptionsDto } from 'src/observations/dto/observations-page-options.dto';
 import { PageDto } from 'src/common/pagination/dto/page.dto';
 import { SilverTrip } from 'src/schemas/silver-trip.schema';
 import { CreateObservationDto } from './dto/create-observation.dto';
