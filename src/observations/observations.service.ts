@@ -10,6 +10,7 @@ import { SilverTrip } from 'src/schemas/silver-trip.schema';
 import { BronzeTrip } from '../schemas/bronze-trip.schema';
 import { CreateObservationDto } from './dto/create-observation.dto';
 import { UpdateObservationDto } from './dto/update-observation.dto';
+import { paginate } from 'src/common/pagination/paginate';
 
 const OBSERVATION_LIMIT = 100000
 
@@ -97,30 +98,7 @@ export class ObservationsService {
 
   async findAllObservations(dto: ObservationsPageOptionsDto): Promise<PageDto<SilverTrip>> {
     const allObs = await this.silverModel.find().exec()
-    const { page, limit, ...dtoFilters } = dto || {};
-
-    const filteredObs = dtoFilters
-      ? allObs.filter((obs) =>
-        Object.entries(dtoFilters).every(([key, value]) => {
-          if (value === undefined) {
-            return true
-          }
-          return obs[key] === value
-        }),
-      )
-      : allObs;
-
-    const start = (page - 1) * limit;
-
-    return {
-      data: filteredObs.slice(start, start + limit),
-      pagination: {
-        page: page,
-        limit: limit,
-        totalItems: filteredObs.length,
-        totalPages: Math.ceil(filteredObs.length / limit),
-      },
-    };
+    return paginate(allObs, dto)
   }
 
   async updateObservation(id: string, dto: UpdateObservationDto): Promise<SilverTrip> {
