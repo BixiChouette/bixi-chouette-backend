@@ -118,7 +118,7 @@ export class ObservationsService {
         page: page,
         limit: limit,
         totalItems: filteredObs.length,
-        totalPages: Math.ceil(filteredObs.length / dto.limit),
+        totalPages: Math.ceil(filteredObs.length / limit),
       },
     };
   }
