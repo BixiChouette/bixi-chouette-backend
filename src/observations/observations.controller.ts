@@ -8,13 +8,13 @@ import { ObservationsService } from './observations.service';
 import { JwtAuthGuard } from 'src/common/guards/jwt.guard';
 import { RolesGuard } from 'src/common/guards/roles.guard';
 
-// @UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard)
 @Controller('observations')
 export class ObservationsController {
 
     constructor(private readonly observationsService: ObservationsService) { }
 
-    // @UseGuards(RolesGuard('admin'))
+    @UseGuards(RolesGuard('admin'))
     @Post()
     createObservation(@Body() dto: CreateObservationDto): Promise<SilverTrip> {
         return this.observationsService.createObservation(dto)
