@@ -97,8 +97,8 @@ export class ObservationsService {
   }
 
   async findAllObservations(dto: ObservationsPageOptionsDto): Promise<PageDto<SilverTrip>> {
-    const allObs = await this.silverModel.find().exec()
-    return paginate(allObs, dto)
+    const allSilverObservations = await this.silverModel.find().exec()
+    return paginate(allSilverObservations, dto)
   }
 
   async updateObservation(id: string, dto: UpdateObservationDto): Promise<SilverTrip> {
