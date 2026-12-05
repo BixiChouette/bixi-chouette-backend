@@ -5,28 +5,24 @@ import { GoldStat } from '../schemas/gold-stat.schema';
 import { AnalyticsService } from './analytics.service';
 
 // Ce fichier teste AnalyticsService tout seul, sans allumer une vraie base MongoDB.
-// A la place, on cree un "faux" modele MongoDB qui renvoie les donnees qu'on choisit pour chaque test.
+// A la place, on cree un faux modele MongoDB qui renvoie les donnees qu'on choisit pour chaque test.
 describe('AnalyticsService', () => {
-  // Le vrai service qu'on veut tester
   let service: AnalyticsService;
 
-  // Ces 3 fausses fonctions imitent l'appel Mongoose : goldModel.find(...).lean().exec()
-  // - mockFind  : imite .find(...)
-  // - mockLean  : imite .lean()
-  // - mockExec  : imite .exec() qui renvoie finalement les faux documents Gold
+  // Ces 2 fausses fonctions imitent l'appel Mongoose : goldModel.find(...).exec()
+  // - mockFind : imite .find(...)
+  // - mockExec : imite .exec() qui renvoie finalement les faux documents Gold
   let mockExec: jest.Mock;
-  let mockLean: jest.Mock;
   let mockFind: jest.Mock;
 
   // beforeEach s'execute automatiquement avant CHAQUE test ("it") pour repartir a zero
   beforeEach(async () => {
-    // 1. On cree les 3 fausses fonctions reliees entre elles comme dans Mongoose
+    // 1. On cree les 2 fausses fonctions reliees entre elles comme dans Mongoose
     mockExec = jest.fn();
-    mockLean = jest.fn().mockReturnValue({ exec: mockExec });
-    mockFind = jest.fn().mockReturnValue({ lean: mockLean });
+    mockFind = jest.fn().mockReturnValue({ exec: mockExec });
 
     // 2. On cree un petit module NestJS de test avec notre service et le faux modele GoldStat
-    // getModelToken(GoldStat.name) dit a NestJS : "quand le service demande le modele GoldStat,
+    // getModelToken(GoldStat.name) dit a NestJS : "quand le service demande la table GoldStat,
     // donne-lui ce faux objet { find: mockFind } a la place de MongoDB"
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -87,7 +83,7 @@ describe('AnalyticsService', () => {
   it('retourne les graphiques tries pour Chart.js avec pagination', async () => {
     const dateMaj = new Date('2026-12-02T10:00:00.000Z');
 
-    // On donne exprès des cles dans le desordre pour verifier que le tri fonctionne :
+    // On donne expres des cles dans le desordre pour verifier que le tri fonctionne :
     // - top_arrondissements doit etre trie du plus grand (300) au plus petit (100)
     // - utilisation_par_heure doit etre trie par heure croissante (8 avant 17)
     mockExec.mockResolvedValueOnce([
