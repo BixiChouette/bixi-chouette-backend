@@ -4,68 +4,28 @@ import { Model } from 'mongoose';
 import { GoldStat } from '../schemas/gold-stat.schema';
 import { AnalyticsFilterDto } from './dto/analytics-filter.dto';
 
-// Forme d'un document lu dans la collection gold_stats de MongoDB
-interface StatGold {
-  category: string;
-  period?: string;
-  value: Record<string, number>;
-  updated_at?: Date;
-}
-
-// Liste des 4 graphiques principaux calcules par le script Python (questions Q1 a Q4)
-// Chaque objet dit comment afficher le graphique et combien d'elements garder au maximum
-const GRAPHIQUES = [
-  {
-    category: 'top_arrondissements',
-    title: 'Quartiers de depart les plus populaires',
-    type: 'bar',
-    label: 'Nombre de trajets',
-    triNumerique: false, // On trie du plus grand nombre de trajets au plus petit
-    max: 10,
-  },
-  {
-    category: 'utilisation_par_heure',
-    title: "Utilisation selon l'heure de la journee",
-    type: 'line',
-    label: 'Trajets par heure',
-    triNumerique: true, // On trie par heure : 0h, 1h, 2h ... 23h
-    max: 24,
-  },
-  {
-    category: 'top_destinations',
-    title: "Top 20 des stations d'arrivee",
-    type: 'bar',
-    label: 'Nombre de trajets',
-    triNumerique: false, // On trie par popularite (du plus grand au plus petit)
-    max: 20,
-  },
-  {
-    category: 'utilisation_par_mois',
-    title: 'Utilisation par mois',
-    type: 'bar',
-    label: 'Trajets par mois',
-    triNumerique: true, // On trie par numero de mois : 1, 2 ... 12
-    max: 12,
-  },
-];
-
 @Injectable()
 export class AnalyticsService {
   constructor(
-    // On recupere le modele Mongoose pour pouvoir interroger la table gold_stats
+    // On demande a NestJS de nous donner acces a la collection gold_stats dans MongoDB
     @InjectModel(GoldStat.name)
     private readonly goldModel: Model<GoldStat>,
   ) {}
 
-  // Prepare la condition de dates pour chercher dans MongoDB avec l'index { category, period }
-  private filtrePeriode(filter: AnalyticsFilterDto): Record<string, unknown> {
-    // Si aucune date n'est choisie, on prend les stats globales ("all")
-    // On accepte aussi les vieux documents qui n'avaient pas encore le champ "period"
+  // Lit les documents deja prets dans gold_stats (sans jamais recalculer sur Silver)
+  private async lireGold(categories: string[], filter: AnalyticsFilterDto) {
+    // Si aucune date n'est demandee, on prend les stats globales ("all")
+    // (ou les anciens documents qui n'ont pas encore de champ "period")
     if (!filter.startDate && !filter.endDate) {
-      return { $or: [{ period: 'all' }, { period: { $exists: false } }] };
+      return this.goldModel
+        .find({
+          category: { $in: categories },
+          $or: [{ period: 'all' }, { period: { $exists: false } }],
+        })
+        .exec();
     }
 
-    // Petite verification : la date de debut ne peut pas etre apres la date de fin
+    // Si les deux dates sont donnees, on verifie que debut <= fin
     if (
       filter.startDate &&
       filter.endDate &&
@@ -76,92 +36,134 @@ export class AnalyticsService {
       );
     }
 
-    // Dans gold_stats, les mois sont enregistres au format "AAAA-MM" (ex: "2025-05")
-    // On coupe donc les 7 premiers caracteres des dates recues et on exclut "all"
-    const plage: Record<string, unknown> = { $ne: 'all' };
-    if (filter.startDate) plage.$gte = filter.startDate.slice(0, 7);
-    if (filter.endDate) plage.$lte = filter.endDate.slice(0, 7);
-    return { period: plage };
-  }
+    // Dans gold_stats, les mois sont stockes en "AAAA-MM" (les 7 premiers caracteres d'une date)
+    const plage: Record<string, string> = { $ne: 'all' };
+    if (filter.startDate) {
+      plage.$gte = filter.startDate.slice(0, 7);
+    }
+    if (filter.endDate) {
+      plage.$lte = filter.endDate.slice(0, 7);
+    }
 
-  // Va chercher les documents deja calcules dans gold_stats (on ne touche jamais a Silver ici)
-  private async lireGold(categories: string[], filter: AnalyticsFilterDto) {
     return this.goldModel
       .find({
         category: { $in: categories },
-        ...this.filtrePeriode(filter),
+        period: plage,
       })
-      .lean<StatGold[]>() // .lean() renvoie de simples objets JS plus rapides a lire
       .exec();
   }
 
-  // Quand l'utilisateur choisit plusieurs mois, chaque mois a son propre document.
-  // Cette fonction additionne leurs compteurs ensemble (ex: mai + juin)
-  private additionnerValeurs(docs: StatGold[]) {
+  // Additionne les chiffres de plusieurs documents d'une meme categorie (utile si on filtre plusieurs mois)
+  private additionnerCategorie(docs: GoldStat[], category: string) {
     const total: Record<string, number> = {};
+
     for (const doc of docs) {
-      for (const [cle, val] of Object.entries(doc.value ?? {})) {
-        total[cle] = (total[cle] ?? 0) + Number(val);
+      if (doc.category !== category || !doc.value) {
+        continue;
+      }
+      for (const cle of Object.keys(doc.value)) {
+        total[cle] = (total[cle] || 0) + Number(doc.value[cle]);
       }
     }
+
     return total;
   }
 
-  // Cherche la date "updated_at" la plus recente pour afficher quand Gold a ete mis a jour
-  private derniereMaj(docs: StatGold[]): Date | null {
+  // Trouve la date de mise a jour la plus recente parmi les documents Gold
+  private trouverDerniereMaj(docs: GoldStat[]): Date | null {
     let dateMax: Date | null = null;
+
     for (const doc of docs) {
       if (doc.updated_at) {
-        const d = new Date(doc.updated_at);
-        if (!dateMax || d > dateMax) dateMax = d;
+        const dateDoc = new Date(doc.updated_at);
+        if (!dateMax || dateDoc > dateMax) {
+          dateMax = dateDoc;
+        }
       }
     }
+
     return dateMax;
   }
 
-  // Calcule et renvoie les 3 indicateurs principaux (KPI) pour les cartes du haut
+  // Transforme un objet { cle: valeur } en objet pret pour Chart.js (labels + datasets)
+  private preparerGraphique(
+    category: string,
+    title: string,
+    type: string,
+    label: string,
+    valeurs: Record<string, number>,
+    trierParNombre: boolean,
+    max: number,
+  ) {
+    const entrees = Object.entries(valeurs);
+
+    // Tri par numero (heures 0-23, mois 1-12) ou du plus grand au plus petit (top stations/quartiers)
+    if (trierParNombre) {
+      entrees.sort((a, b) => Number(a[0]) - Number(b[0]));
+    } else {
+      entrees.sort((a, b) => b[1] - a[1]);
+    }
+
+    const top = entrees.slice(0, max);
+
+    return {
+      category,
+      title,
+      type,
+      labels: top.map((item) => item[0]),
+      datasets: [
+        {
+          label,
+          data: top.map((item) => item[1]),
+        },
+      ],
+    };
+  }
+
+  // GET /api/v1/analytics/kpi : renvoie les 3 indicateurs principaux + date de MAJ
   async getKpi(filter: AnalyticsFilterDto) {
-    // On lit seulement les categories utiles pour les KPI dans gold_stats
     const docs = await this.lireGold(
       ['kpi_global', 'top_arrondissements', 'utilisation_par_mois'],
       filter,
     );
 
-    // 1. Total des trajets et duree totale depuis les documents "kpi_global"
-    const kpiDocs = docs.filter((d) => d.category === 'kpi_global');
+    // 1. Total des trajets et duree moyenne depuis kpi_global
     let totalTrajets = 0;
     let dureeTotaleSec = 0;
+    let aDesKpi = false;
 
-    for (const doc of kpiDocs) {
-      totalTrajets += Number(doc.value?.total_trajets ?? 0);
-      dureeTotaleSec += Number(doc.value?.duree_totale_sec ?? 0);
+    for (const doc of docs) {
+      if (doc.category === 'kpi_global' && doc.value) {
+        aDesKpi = true;
+        totalTrajets += Number(doc.value.total_trajets || 0);
+        dureeTotaleSec += Number(doc.value.duree_totale_sec || 0);
+      }
     }
 
-    // 2. Duree moyenne en minutes (on divise par 60 puis on garde 1 chiffre apres la virgule)
-    const dureeMoyenneMinutes =
-      kpiDocs.length > 0 && totalTrajets > 0
-        ? Number((dureeTotaleSec / totalTrajets / 60).toFixed(1))
-        : null;
+    let dureeMoyenneMinutes: number | null = null;
+    if (aDesKpi && totalTrajets > 0) {
+      dureeMoyenneMinutes = Number((dureeTotaleSec / totalTrajets / 60).toFixed(1));
+    }
 
-    // Si "kpi_global" n'existe pas encore dans la base, on estime le total via les mois
-    if (kpiDocs.length === 0) {
-      const moisDocs = docs.filter(
-        (d) => d.category === 'utilisation_par_mois',
-      );
-      for (const nb of Object.values(this.additionnerValeurs(moisDocs))) {
+    // Si kpi_global n'existe pas encore dans la base, on additionne les mois
+    if (!aDesKpi) {
+      const parMois = this.additionnerCategorie(docs, 'utilisation_par_mois');
+      for (const nb of Object.values(parMois)) {
         totalTrajets += nb;
       }
     }
 
-    // 3. Trouver le nom de l'arrondissement qui a le plus grand nombre de trajets
-    const arrondissements = this.additionnerValeurs(
-      docs.filter((d) => d.category === 'top_arrondissements'),
+    // 2. Arrondissement le plus actif depuis top_arrondissements
+    const arrondissements = this.additionnerCategorie(
+      docs,
+      'top_arrondissements',
     );
     let topArrondissement = 'Non disponible';
-    let maxNb = -1;
-    for (const [nom, nb] of Object.entries(arrondissements)) {
-      if (nb > maxNb) {
-        maxNb = nb;
+    let maxTrajets = -1;
+
+    for (const nom of Object.keys(arrondissements)) {
+      if (arrondissements[nom] > maxTrajets) {
+        maxTrajets = arrondissements[nom];
         topArrondissement = nom;
       }
     }
@@ -170,23 +172,25 @@ export class AnalyticsService {
       totalTrajets,
       dureeMoyenneMinutes,
       topArrondissement,
-      updated_at: this.derniereMaj(docs),
+      updated_at: this.trouverDerniereMaj(docs),
     };
   }
 
-  // Prepare les donnees des graphiques Q1 a Q4 dans le format exact attendu par Chart.js
+  // GET /api/v1/analytics/charts : renvoie les graphiques Q1 a Q4 prets pour Chart.js
   async getCharts(filter: AnalyticsFilterDto) {
-    // Si le client demande une seule categorie, on garde juste celle-la; sinon les 4
-    const configs = filter.category
-      ? GRAPHIQUES.filter((g) => g.category === filter.category)
-      : GRAPHIQUES;
+    const toutesCategories = [
+      'top_arrondissements',
+      'utilisation_par_heure',
+      'top_destinations',
+      'utilisation_par_mois',
+    ];
 
-    // On va chercher en une seule requete tous les documents Gold necessaires
-    const docs = await this.lireGold(
-      configs.map((c) => c.category),
-      filter,
-    );
+    // Si l'utilisateur a choisi une categorie, on cherche seulement celle-la
+    const categoriesDemandees = filter.category
+      ? [filter.category]
+      : toutesCategories;
 
+    const docs = await this.lireGold(categoriesDemandees, filter);
     const graphiques: {
       category: string;
       title: string;
@@ -195,43 +199,71 @@ export class AnalyticsService {
       datasets: { label: string; data: number[] }[];
     }[] = [];
 
-    // On transforme chaque categorie Gold en un objet pret pour Chart.js
-    for (const config of configs) {
-      // On prend uniquement les documents qui appartiennent a ce graphique
-      const docsCat = docs.filter((d) => d.category === config.category);
-      if (docsCat.length === 0) continue;
-
-      // On fusionne les chiffres si plusieurs mois ont ete trouves, puis on passe en tableau [cle, valeur]
-      const entrees = Object.entries(this.additionnerValeurs(docsCat));
-
-      // On trie selon le type de graphique :
-      // - par ordre numerique (ex: heures 0 -> 23 ou mois 1 -> 12)
-      // - sinon du plus grand chiffre au plus petit (ex: top stations)
-      if (config.triNumerique) {
-        entrees.sort((a, b) => Number(a[0]) - Number(b[0]));
-      } else {
-        entrees.sort((a, b) => b[1] - a[1]);
-      }
-
-      // On coupe la liste au maximum prevu (ex: Top 10 ou Top 20)
-      const limitees = entrees.slice(0, config.max);
-
-      // Chart.js a besoin d'un tableau "labels" (axe X) et d'un tableau "datasets" (valeurs Y)
-      graphiques.push({
-        category: config.category,
-        title: config.title,
-        type: config.type,
-        labels: limitees.map(([cle]) => cle),
-        datasets: [
-          {
-            label: config.label,
-            data: limitees.map(([, val]) => val),
-          },
-        ],
-      });
+    // Q1 : Quartiers de depart les plus populaires
+    const q1 = this.additionnerCategorie(docs, 'top_arrondissements');
+    if (Object.keys(q1).length > 0) {
+      graphiques.push(
+        this.preparerGraphique(
+          'top_arrondissements',
+          'Quartiers de depart les plus populaires',
+          'bar',
+          'Nombre de trajets',
+          q1,
+          false,
+          10,
+        ),
+      );
     }
 
-    // Pagination simple : on decoupe la liste des graphiques selon page et limit
+    // Q2 : Utilisation selon l'heure de la journee (0h a 23h)
+    const q2 = this.additionnerCategorie(docs, 'utilisation_par_heure');
+    if (Object.keys(q2).length > 0) {
+      graphiques.push(
+        this.preparerGraphique(
+          'utilisation_par_heure',
+          "Utilisation selon l'heure de la journee",
+          'line',
+          'Trajets par heure',
+          q2,
+          true,
+          24,
+        ),
+      );
+    }
+
+    // Q3 : Top 20 des stations d'arrivee
+    const q3 = this.additionnerCategorie(docs, 'top_destinations');
+    if (Object.keys(q3).length > 0) {
+      graphiques.push(
+        this.preparerGraphique(
+          'top_destinations',
+          "Top 20 des stations d'arrivee",
+          'bar',
+          'Nombre de trajets',
+          q3,
+          false,
+          20,
+        ),
+      );
+    }
+
+    // Q4 : Utilisation par mois
+    const q4 = this.additionnerCategorie(docs, 'utilisation_par_mois');
+    if (Object.keys(q4).length > 0) {
+      graphiques.push(
+        this.preparerGraphique(
+          'utilisation_par_mois',
+          'Utilisation par mois',
+          'bar',
+          'Trajets par mois',
+          q4,
+          true,
+          12,
+        ),
+      );
+    }
+
+    // Pagination simple sur les graphiques trouves
     const page = filter.page ?? 1;
     const limit = filter.limit ?? 4;
     const total = graphiques.length;
@@ -244,7 +276,7 @@ export class AnalyticsService {
       page,
       limit,
       totalPages,
-      updated_at: this.derniereMaj(docs),
+      updated_at: this.trouverDerniereMaj(docs),
     };
   }
 }
