@@ -142,7 +142,9 @@ export class AnalyticsService {
 
     let dureeMoyenneMinutes: number | null = null;
     if (aDesKpi && totalTrajets > 0) {
-      dureeMoyenneMinutes = Number((dureeTotaleSec / totalTrajets / 60).toFixed(1));
+      dureeMoyenneMinutes = Number(
+        (dureeTotaleSec / totalTrajets / 60).toFixed(1),
+      );
     }
 
     // Si kpi_global n'existe pas encore dans la base, on additionne les mois
