@@ -1,98 +1,153 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Backend Bixi Chouette
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Backend NestJS permettant d'importer, stocker et analyser les trajets BIXI. Il utilise MongoDB pour les couches Bronze, Silver et Gold, ainsi qu'un pipeline Python pour nettoyer les données et produire les statistiques.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Fonctionnalités
 
-## Description
+- API REST avec versionnage des routes
+- Connexion MongoDB avec Mongoose
+- Authentification JWT et rôles administrateur
+- Import CSV dans la collection MongoDB Bronze
+- Pipeline Python pour les collections Silver et Gold
+- Limitation des requêtes et validation globale des données
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Prérequis
 
-## Project setup
+- Node.js 20 ou une version ultérieure
+- npm
+- MongoDB
+- Python 3.10 ou une version ultérieure
+
+## Installation
+
+Installez les dépendances Node.js :
 
 ```bash
-$ npm install
+npm install
 ```
 
-## Compile and run the project
+Créez un environnement virtuel Python et installez les dépendances du pipeline :
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+cd python-pipeline
+python -m venv .venv
 ```
 
-## Run tests
+Activez l'environnement sous Windows :
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Installez les paquets Python :
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+pip install -r requirements.txt
 ```
 
-## Deployment
+## Configuration
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Copiez le fichier d'environnement exemple et remplacez les valeurs fictives :
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+cp .env.example .env
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Sous Windows PowerShell :
 
-## Resources
+```powershell
+Copy-Item .env.example .env
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+Variables disponibles :
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+| Variable | Description | Exemple |
+|---|---|---|
+| `MONGODB_URI` | Chaîne de connexion MongoDB | `mongodb://localhost:27017/bixi_chouette` |
+| `PORT` | Port du serveur NestJS | `3000` |
+| `JWT_SECRET` | Secret utilisé pour signer les jetons JWT | `changez-ce-secret` |
+| `EXPIRES_IN` | Durée de validité du jeton JWT | `1h` |
 
-## Support
+MongoDB doit contenir ou créer la base de données `bixi_chouette`.
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+## Démarrage du backend
 
-## Stay in touch
+Mode développement avec surveillance des fichiers :
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+```bash
+npm run start:dev
+```
 
-## License
+Par défaut, l'API est disponible à l'adresse `http://localhost:3000/api/v1`.
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Autres commandes :
+
+```bash
+npm run start       # Démarrer le serveur
+npm run build       # Compiler pour la production
+npm run start:prod  # Exécuter le serveur compilé
+```
+
+## Importation des données CSV
+
+Placez le fichier CSV BIXI dans `data/bixi.csv`, puis lancez :
+
+```bash
+npm run import:csv
+```
+
+Le script importe jusqu'à 100 000 lignes dans la collection `bronze_trips`. Si le fichier est introuvable, l'importation est ignorée.
+
+## Exécution du pipeline Python
+
+Une fois les données Bronze importées, lancez le pipeline depuis la racine du projet :
+
+```bash
+python python-pipeline/pipeline.py
+```
+
+Le pipeline lit `bronze_trips`, écrit les données nettoyées dans `silver_trips`, puis produit les statistiques agrégées dans `gold_stats`.
+
+Le pipeline Python actuel se connecte directement à `mongodb://localhost:27017`. Il nécessite donc une instance MongoDB locale, sauf si les fichiers `python-pipeline/extract/extract.py` et `python-pipeline/load/load.py` sont configurés avec la même connexion que le backend NestJS.
+
+## Routes de l'API
+
+Toutes les routes utilisent le préfixe global `/api/v1`.
+
+| Méthode | Route | Description |
+|---|---|---|
+| `GET` | `/` | Réponse de base de l'application |
+| `POST` | `/auth/login` | Authentifier un utilisateur et recevoir un JWT |
+| `GET` | `/auth/profile` | Obtenir le profil de l'utilisateur authentifié |
+| `POST` | `/users` | Créer un utilisateur |
+| `GET` | `/users` | Rechercher un utilisateur ; nécessite un JWT administrateur |
+| `GET` | `/admin/health` | État de la base de données et nombre d'observations Bronze ; nécessite un JWT administrateur |
+| `POST` | `/admin/pipeline/run` | Déclencher le pipeline manuel ; nécessite un JWT administrateur |
+
+Les routes protégées nécessitent l'en-tête `Authorization: Bearer <jeton>`.
+
+## Tests
+
+```bash
+npm run test        # Tests unitaires
+npm run test:e2e    # Tests de bout en bout
+npm run test:cov    # Rapport de couverture
+```
+
+## Structure du projet
+
+```text
+src/
+  auth/              Authentification et stratégie JWT
+  users/             Gestion des utilisateurs
+  observations/      Import des données Bronze
+  analytics/         API d'analyse
+  admin/             Santé du système et administration du pipeline
+  database/          Module de base de données
+  schemas/           Schémas Mongoose
+python-pipeline/
+  extract/           Extraction des données Bronze
+  transform/         Nettoyage Silver et agrégation Gold
+  load/              Écriture dans MongoDB
+test/                Tests Jest de bout en bout
+```
