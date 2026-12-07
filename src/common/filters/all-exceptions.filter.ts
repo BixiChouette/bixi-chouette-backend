@@ -32,7 +32,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       exception?.name === 'ValidationError'
     ) {
       status = HttpStatus.BAD_REQUEST;
-      message = 'Invalid input';
+      message = exception.message ?? 'Invalid input';
     }
 
     if (status >= 500)

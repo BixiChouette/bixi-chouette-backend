@@ -14,12 +14,15 @@ async function bootstrap() {
     defaultVersion: '1',
   });
 
-   // Validation globale des DTO
-    app.useGlobalPipes(
+  // Validation globale des DTO
+  app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
+      transformOptions: {
+        enableImplicitConversion: true
+      }
     }),
   );
 
