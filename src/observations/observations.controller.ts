@@ -21,7 +21,7 @@ export class ObservationsController {
     }
 
     @Get(':id')
-    findObservationById(@Param() id: string): Promise<SilverTrip> {
+    findObservationById(@Param('id') id: string): Promise<SilverTrip> {
         return this.observationsService.findObservationById(id)
     }
 
@@ -32,13 +32,13 @@ export class ObservationsController {
 
     @UseGuards(RolesGuard('admin'))
     @Patch(':id')
-    updateObservation(@Param() id: string, @Body() dto: UpdateObservationDto): Promise<SilverTrip> {
+    updateObservation(@Param('id') id: string, @Body() dto: UpdateObservationDto): Promise<SilverTrip> {
         return this.observationsService.updateObservation(id, dto)
     }
 
     @UseGuards(RolesGuard('admin'))
-    @Delete('id')
-    removeObservation(@Param() id: string): Promise<SilverTrip> {
+    @Delete(':id')
+    removeObservation(@Param('id') id: string): Promise<SilverTrip> {
         return this.observationsService.removeObservation(id)
     }
 
