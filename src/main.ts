@@ -7,6 +7,16 @@ import { setupSwagger } from './common/swagger/setup-swagger';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.use(helmet());
+
+  app.enableCors({
+    origin: [
+      'http://localhost:3000', // Next.js / Create React App
+      'http://localhost:5173', // Vite
+      'http://localhost:4173', // Vite preview (build)
+    ],
+    credentials: true,
+  });
+
   app.setGlobalPrefix('api');
 
   // Versionnage de l'API : /api/v1
