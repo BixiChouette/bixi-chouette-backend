@@ -4,7 +4,13 @@ import { AuthService } from './auth.service';
 import { LoginResponseDto } from './dto/login-response.dto';
 import { LoginDto } from './dto/login.dto';
 import { JwtAuthGuard } from '../common/guards/jwt.guard';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+    ApiBearerAuth,
+    ApiOperation,
+    ApiResponse,
+    ApiTags,
+} from '@nestjs/swagger';
+import { ErrorResponseDto } from '../common/dto/error-response.dto';
 
 @ApiTags('Authentification')
 @Controller('auth')
@@ -12,6 +18,11 @@ export class AuthController {
     constructor(private readonly authService: AuthService) { }
 
     @ApiOperation({ summary: 'Authentification utilisateur / admin, retourne Token JWT ' })
+    @ApiResponse({ status: 201, description: 'Authentification réussie' })
+    @ApiResponse({ status: 400, type: ErrorResponseDto })
+    @ApiResponse({ status: 401, type: ErrorResponseDto })
+    @ApiResponse({ status: 404, type: ErrorResponseDto })
+    @ApiResponse({ status: 429, type: ErrorResponseDto })
     @Post('login')
     async login(@Body() dto: LoginDto): Promise<LoginResponseDto> {
         const user = await this.authService.validateUser(
@@ -23,6 +34,9 @@ export class AuthController {
 
     @ApiBearerAuth()
     @ApiOperation({ summary: 'Récupération du profil utilisateur' })
+    @ApiResponse({ status: 200, description: 'Profil récupéré' })
+    @ApiResponse({ status: 401, type: ErrorResponseDto })
+    @ApiResponse({ status: 429, type: ErrorResponseDto })
     @UseGuards(JwtAuthGuard)
     @Get('profile')
     getProfile(@Request() req: ExpressRequest) {
