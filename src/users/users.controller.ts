@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { FindUserDto } from './dto/find-user.dto';
 import { UsersService } from './users.service';
@@ -51,7 +51,7 @@ export class UsersController {
   @ApiResponse({ status: 429, type: ErrorResponseDto })
   @UseGuards(JwtAuthGuard, RolesGuard('admin'))
   @Get()
-  findOneUserById(@Body() dto: FindUserDto) {
+  findOneUserById(@Query() dto: FindUserDto) {
     return this.usersService.findOneUserByEmail(dto);
   }
 }

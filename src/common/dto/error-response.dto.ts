@@ -9,12 +9,9 @@ export class ErrorResponseDto {
   })
   message!: string | string[];
 
-  @ApiProperty({ example: 'Bad Request' })
+  @ApiProperty({ example: 'BAD_REQUEST' })
   error!: string;
 
   @ApiProperty({ example: '2026-12-10T18:59:20.469Z' })
   timestamp!: string;
-
-  @ApiProperty({ example: '/api/v1/observations' })
-  path!: string;
 }

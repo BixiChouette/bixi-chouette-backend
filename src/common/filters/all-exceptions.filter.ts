@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
+import { ErrorResponseDto } from '../dto/error-response.dto';
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -21,9 +22,13 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     if (exception instanceof HttpException) {
       status = exception.getStatus();
-      const r = exception.getResponse();
-      message =
-        typeof r === 'string' ? r : ((r as any).message ?? exception.message);
+      if (status < HttpStatus.INTERNAL_SERVER_ERROR) {
+        const response = exception.getResponse();
+        message =
+          typeof response === 'string'
+            ? response
+            : ((response as any).message ?? exception.message);
+      }
     } else if (exception?.code === 11000) {
       status = HttpStatus.CONFLICT;
       message = 'Resource already exists';
@@ -32,19 +37,19 @@ export class AllExceptionsFilter implements ExceptionFilter {
       exception?.name === 'ValidationError'
     ) {
       status = HttpStatus.BAD_REQUEST;
-      message = exception.message ?? 'Invalid input';
+      message = 'Invalid input';
     }
 
     if (status >= 500)
       this.logger.error(`${req.method} ${req.url}`, exception?.stack);
     else this.logger.warn(`${req.method} ${req.url} -> ${status}`);
 
-    res.status(status).json({
+    const errorResponse: ErrorResponseDto = {
       statusCode: status,
       message,
       error: HttpStatus[status] ?? 'Error',
       timestamp: new Date().toISOString(),
-      path: req.url,
-    });
+    };
+    res.status(status).json(errorResponse);
   }
 }
