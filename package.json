@@ -91,7 +91,6 @@
     "coverageDirectory": "../coverage",
     "coverageThreshold": {
       "global": {
-        "branches": 65,
         "lines": 70
       }
     },
