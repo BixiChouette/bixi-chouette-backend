@@ -23,7 +23,7 @@ jobs:
           --health-start-period 10s
 
     env:
-      MONGODB_URI: mongodb://localhost:27017/bixi_chouette_test
+      MONGODB_URI: mongodb://mongo:27017/bixi_chouette_test
       JWT_SECRET: ci-test-secret
       EXPIRES_IN: 1h
 
