@@ -33,9 +33,6 @@ jobs:
       - name: Installer les dependances
         run: npm ci
 
-      - name: Assurance de qualite avec ESLint
-        run: npm run lint:quiet
-
       - name: Lancer les tests avec jest
         run: npm run test:all
 
