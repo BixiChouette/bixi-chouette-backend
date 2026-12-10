@@ -19,8 +19,8 @@ describe('AuthController', () => {
     let jwtService: JwtService;
     let savedUser: UserDocument;
 
-    const email = 'alice@example.com';
-    const password = 'SuperSecretPassword123!';
+    const email = 'notmessi@example.com';
+    const password = 'secret';
 
     beforeAll(async () => {
         const uri = process.env.MONGODB_URI;
@@ -30,7 +30,7 @@ describe('AuthController', () => {
 
         moduleRef = await Test.createTestingModule({
             imports: [
-                MongooseModule.forRoot(uri, { dbName: 'test_auth_controller' }),
+                MongooseModule.forRoot(uri, { dbName: 'bixi_chouette_test' }),
                 MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
                 JwtModule.register({ secret: 'test-secret' }),
             ],

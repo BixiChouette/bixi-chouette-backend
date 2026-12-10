@@ -23,7 +23,7 @@ describe('UsersController', () => {
 
         moduleRef = await Test.createTestingModule({
             imports: [
-                MongooseModule.forRoot(uri, { dbName: 'test_users_controller' }),
+                MongooseModule.forRoot(uri, { dbName: 'bixi_chouette_test' }),
                 MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
             ],
             controllers: [UsersController],
@@ -34,9 +34,9 @@ describe('UsersController', () => {
         userModel = moduleRef.get<Model<User>>(getModelToken(User.name));
     });
 
-    beforeEach(async () => {
-        await userModel.deleteMany({});
-    });
+    // beforeEach(async () => {
+    //     await userModel.deleteMany({});
+    // });
 
     afterAll(async () => {
         await userModel.deleteMany({});
@@ -47,13 +47,13 @@ describe('UsersController', () => {
         it('POST /users creates a user with a hashed password', async () => {
             const plainPassword = 'SuperSecretPassword123!';
             const payload: CreateUserDto = {
-                email: 'alice@example.com',
+                email: 'bob@example.com',
                 password: plainPassword,
             } as CreateUserDto;
 
             const res = await userController.createUser(payload);
 
-            expect(res.email).toBe('alice@example.com');
+            expect(res.email).toBe('bob@example.com');
             expect(res.password).toBeDefined();
             expect(res.password).not.toBe(plainPassword);
             expect(await bcrypt.compare(plainPassword, res.password)).toBe(true);
