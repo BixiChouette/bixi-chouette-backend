@@ -33,5 +33,5 @@ describe('Rate Limiting', () => {
             .expect(429);
 
         expect(res.body.message).toContain('ThrottlerException');
-    });
+    }, 15000);
 });

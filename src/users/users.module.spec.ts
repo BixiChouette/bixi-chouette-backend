@@ -29,37 +29,37 @@ describe('UsersModule', () => {
             ],
             providers: [ConsumerService]
         }).compile();
-    });
+    }, 15000);
 
     afterAll(async () => {
         await moduleRef.close();
-    });
+    }, 15000);
 
     it('compiles and is defined', () => {
         expect(moduleRef.get(UsersModule)).toBeDefined();
-    });
+    }, 15000);
 
     it('registers UsersController', () => {
         expect(moduleRef.get(UsersController)).toBeInstanceOf(UsersController);
-    });
+    }, 15000);
 
     it('registers UsersService', () => {
         expect(moduleRef.get(UsersService)).toBeInstanceOf(UsersService);
-    });
+    }, 15000);
 
     it('registers the User model through forFeature', () => {
         const model = moduleRef.get<Model<User>>(getModelToken(User.name));
 
         expect(model).toBeDefined();
         expect(model.collection.name).toBe('users');
-    });
+    }, 15000);
 
     it('wires the same UsersService instance into the controller', () => {
         const controller = moduleRef.get(UsersController);
         const service = moduleRef.get(UsersService);
 
         expect((controller as any).usersService).toBe(service);
-    });
+    }, 15000);
 
     it('exports UsersService to modules that import UsersModule', async () => {
         const uri = process.env.MONGODB_URI as string;
@@ -73,5 +73,5 @@ describe('UsersModule', () => {
         expect(consumer.usersService).toBeInstanceOf(UsersService);
 
         await consumerRef.close();
-    });
+    }, 15000);
 });

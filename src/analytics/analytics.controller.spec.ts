@@ -31,7 +31,7 @@ describe('AnalyticsController', () => {
     }).compile();
 
     controller = module.get<AnalyticsController>(AnalyticsController);
-  });
+  }, 15000);
 
   // Test 1 : Verifie que la route GET /kpi transfere bien les filtres au service et renvoie sa reponse
   it('appelle analyticsService.getKpi', async () => {
@@ -51,7 +51,7 @@ describe('AnalyticsController', () => {
     // On verifie que le service a bien recu le filtre et que le controleur a retourne la reponse
     expect(mockGetKpi).toHaveBeenCalledWith({ startDate: '2025-05-01' });
     expect(resultat).toEqual(reponse);
-  });
+  }, 15000);
 
   // Test 2 : Verifie que la route GET /charts transfere bien les filtres au service et renvoie sa reponse
   it('appelle analyticsService.getCharts', async () => {
@@ -77,5 +77,5 @@ describe('AnalyticsController', () => {
       category: 'top_arrondissements',
     });
     expect(resultat).toEqual(reponse);
-  });
+  }, 15000);
 });

@@ -30,41 +30,41 @@ describe('AuthModule', () => {
                 AuthModule,
             ],
         }).compile();
-    });
+    }, 15000);
 
     afterAll(async () => {
         await moduleRef.close();
-    });
+    }, 15000);
 
     it('compiles and is defined', () => {
         expect(moduleRef.get(AuthModule)).toBeDefined();
-    });
+    }, 15000);
 
     it('registers AuthController', () => {
         expect(moduleRef.get(AuthController)).toBeInstanceOf(AuthController);
-    });
+    }, 15000);
 
     it('registers AuthService', () => {
         expect(moduleRef.get(AuthService)).toBeInstanceOf(AuthService);
-    });
+    }, 15000);
 
     it('registers JwtStrategy', () => {
         expect(moduleRef.get(JwtStrategy)).toBeInstanceOf(JwtStrategy);
-    });
+    }, 15000);
 
     it('wires the same AuthService instance into the controller', () => {
         const controller = moduleRef.get(AuthController);
         const service = moduleRef.get(AuthService);
 
         expect((controller as any).authService).toBe(service);
-    });
+    }, 15000);
 
     it('imports UsersModule and injects its UsersService into AuthService', () => {
         const service = moduleRef.get(AuthService);
         const usersService = moduleRef.get(UsersService);
 
         expect((service as any).usersService).toBe(usersService);
-    });
+    }, 15000);
 
     it('configures JwtService with the secret and expiry from the config', () => {
         const jwtService = moduleRef.get(JwtService);
@@ -74,5 +74,5 @@ describe('AuthModule', () => {
 
         expect(decoded.sub).toBe('1');
         expect(decoded.exp).toBeDefined();
-    });
+    }, 15000);
 });

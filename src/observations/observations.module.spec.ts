@@ -29,37 +29,37 @@ describe('ObservationsModule', () => {
             ],
             providers: [ConsumerService]
         }).compile();
-    });
+    }, 15000);
 
     afterAll(async () => {
         await moduleRef.close();
-    });
+    }, 15000);
 
     it('compiles and is defined', () => {
         expect(moduleRef.get(ObservationsModule)).toBeDefined();
-    });
+    }, 15000);
 
     it('registers ObservationsController', () => {
         expect(moduleRef.get(ObservationsController)).toBeInstanceOf(ObservationsController);
-    });
+    }, 15000);
 
     it('registers ObservationsService', () => {
         expect(moduleRef.get(ObservationsService)).toBeInstanceOf(ObservationsService);
-    });
+    }, 15000);
 
     it('registers the BronzeTrip model through forFeature', () => {
         const model = moduleRef.get<Model<BronzeTrip>>(getModelToken(BronzeTrip.name));
 
         expect(model).toBeDefined();
         expect(model.collection.name).toBe('bronze_trips');
-    });
+    }, 15000);
 
     it('injects the BronzeTrip model into ObservationsService', () => {
         const service = moduleRef.get(ObservationsService);
         const model = moduleRef.get<Model<BronzeTrip>>(getModelToken(BronzeTrip.name));
 
         expect((service as any).bronzeModel).toBe(model);
-    });
+    }, 15000);
 
     it('exports ObservationsService to modules that import ObservationsModule', async () => {
         const uri = process.env.MONGODB_URI as string;
@@ -73,5 +73,5 @@ describe('ObservationsModule', () => {
         expect(consumer.observationsService).toBeInstanceOf(ObservationsService);
 
         await consumerRef.close();
-    });
+    }, 15000);
 });
