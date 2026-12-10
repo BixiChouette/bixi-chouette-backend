@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ObservationsPageOptionsDto } from 'src/observations/dto/observations-page-options.dto';
 import { PageDto } from 'src/common/pagination/dto/page.dto';
 import { SilverTrip } from 'src/schemas/silver-trip.schema';
@@ -9,6 +9,7 @@ import { JwtAuthGuard } from 'src/common/guards/jwt.guard';
 import { RolesGuard } from 'src/common/guards/roles.guard';
 import {
     ApiBearerAuth,
+    ApiBody,
     ApiOperation,
     ApiResponse,
     ApiTags,
@@ -24,6 +25,23 @@ export class ObservationsController {
     constructor(private readonly observationsService: ObservationsService) { }
 
     @ApiOperation({ summary: 'Création d\'une observation' })
+    @ApiBody({
+        type: CreateObservationDto,
+        examples: {
+            plateauRide: {
+                summary: 'Trajet BIXI à Montréal',
+                value: {
+                    start_station: 'Métro Mont-Royal (Rivard)',
+                    start_arrondissement: 'Le Plateau-Mont-Royal',
+                    end_station: 'Parc La Fontaine',
+                    end_arrondissement: 'Le Plateau-Mont-Royal',
+                    start_time: '2025-05-15T08:15:00.000Z',
+                    end_time: '2025-05-15T08:29:00.000Z',
+                    duration: 840,
+                },
+            },
+        },
+    })
     @ApiResponse({ status: 201, description: 'Observation créée' })
     @ApiResponse({ status: 400, type: ErrorResponseDto })
     @ApiResponse({ status: 401, type: ErrorResponseDto })
@@ -52,7 +70,7 @@ export class ObservationsController {
     @ApiResponse({ status: 401, type: ErrorResponseDto })
     @ApiResponse({ status: 429, type: ErrorResponseDto })
     @Get()
-    findAllObservations(@Body() dto: ObservationsPageOptionsDto): Promise<PageDto<SilverTrip>> {
+    findAllObservations(@Query() dto: ObservationsPageOptionsDto): Promise<PageDto<SilverTrip>> {
         return this.observationsService.findAllObservations(dto)
     }
 

@@ -6,6 +6,7 @@ import { RolesGuard } from '../common/guards/roles.guard';
 import { JwtAuthGuard } from '../common/guards/jwt.guard';
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiOperation,
   ApiResponse,
   ApiTags,
@@ -18,6 +19,19 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) { }
 
   @ApiOperation({ summary: 'Création d\'un utilisateur' })
+  @ApiBody({
+    type: CreateUserDto,
+    examples: {
+      newUser: {
+        summary: 'Création d’un compte utilisateur',
+        value: {
+          email: 'alex.martin@example.com',
+          password: 'example-password',
+          isAdmin: false,
+        },
+      },
+    },
+  })
   @ApiResponse({ status: 201, description: 'Utilisateur créé' })
   @ApiResponse({ status: 400, type: ErrorResponseDto })
   @ApiResponse({ status: 409, type: ErrorResponseDto })

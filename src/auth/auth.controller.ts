@@ -6,6 +6,7 @@ import { LoginDto } from './dto/login.dto';
 import { JwtAuthGuard } from '../common/guards/jwt.guard';
 import {
     ApiBearerAuth,
+    ApiBody,
     ApiOperation,
     ApiResponse,
     ApiTags,
@@ -18,6 +19,18 @@ export class AuthController {
     constructor(private readonly authService: AuthService) { }
 
     @ApiOperation({ summary: 'Authentification utilisateur / admin, retourne Token JWT ' })
+    @ApiBody({
+        type: LoginDto,
+        examples: {
+            userLogin: {
+                summary: 'Connexion utilisateur',
+                value: {
+                    email: 'alex.martin@example.com',
+                    password: 'example-password',
+                },
+            },
+        },
+    })
     @ApiResponse({ status: 201, description: 'Authentification réussie' })
     @ApiResponse({ status: 400, type: ErrorResponseDto })
     @ApiResponse({ status: 401, type: ErrorResponseDto })
