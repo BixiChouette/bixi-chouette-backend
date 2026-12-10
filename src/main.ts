@@ -10,9 +10,9 @@ async function bootstrap() {
 
   app.enableCors({
     origin: [
-      'http://localhost:3000', // Next.js / Create React App
-      'http://localhost:5173', // Vite
-      'http://localhost:4173', // Vite preview (build)
+      'http://localhost:3000', // test
+      'http://localhost:5173', // dev
+      'http://localhost:4173', // prod
     ],
     credentials: true,
   });
