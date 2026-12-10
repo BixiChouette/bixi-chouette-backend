@@ -30,7 +30,7 @@ describe('AuthController', () => {
 
         moduleRef = await Test.createTestingModule({
             imports: [
-                MongooseModule.forRoot(uri),
+                MongooseModule.forRoot(uri, { dbName: 'test_auth_controller' }),
                 MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
                 JwtModule.register({ secret: 'test-secret' }),
             ],

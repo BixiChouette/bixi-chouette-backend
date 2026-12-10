@@ -1,12 +1,12 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
-import { ObservationsPageOptionsDto } from 'src/observations/dto/observations-page-options.dto';
-import { PageDto } from 'src/common/pagination/dto/page.dto';
-import { SilverTrip } from 'src/schemas/silver-trip.schema';
+import { ObservationsPageOptionsDto } from '../observations/dto/observations-page-options.dto';
+import { PageDto } from '../common/pagination/dto/page.dto';
+import { SilverTrip } from '../schemas/silver-trip.schema';
 import { CreateObservationDto } from './dto/create-observation.dto';
 import { UpdateObservationDto } from './dto/update-observation.dto';
 import { ObservationsService } from './observations.service';
-import { JwtAuthGuard } from 'src/common/guards/jwt.guard';
-import { RolesGuard } from 'src/common/guards/roles.guard';
+import { JwtAuthGuard } from '../common/guards/jwt.guard';
+import { RolesGuard } from '../common/guards/roles.guard';
 
 @UseGuards(JwtAuthGuard)
 @Controller('observations')

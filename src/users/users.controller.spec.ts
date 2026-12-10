@@ -23,7 +23,7 @@ describe('UsersController', () => {
 
         moduleRef = await Test.createTestingModule({
             imports: [
-                MongooseModule.forRoot(uri),
+                MongooseModule.forRoot(uri, { dbName: 'test_users_controller' }),
                 MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
             ],
             controllers: [UsersController],
