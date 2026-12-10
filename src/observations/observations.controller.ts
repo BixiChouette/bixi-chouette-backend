@@ -7,7 +7,9 @@ import { UpdateObservationDto } from './dto/update-observation.dto';
 import { ObservationsService } from './observations.service';
 import { JwtAuthGuard } from 'src/common/guards/jwt.guard';
 import { RolesGuard } from 'src/common/guards/roles.guard';
+import { ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Observations')
 @UseGuards(JwtAuthGuard)
 @Controller('observations')
 export class ObservationsController {

@@ -4,7 +4,9 @@ import { AuthService } from './auth.service';
 import { LoginResponseDto } from './dto/login-response.dto';
 import { LoginDto } from './dto/login.dto';
 import { JwtAuthGuard } from '../common/guards/jwt.guard';
+import { ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Authentification')
 @Controller('auth')
 export class AuthController {
     constructor(private readonly authService: AuthService) { }

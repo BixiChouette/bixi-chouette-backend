@@ -3,7 +3,9 @@ import { JwtAuthGuard } from '../common/guards/jwt.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { AnalyticsService } from './analytics.service';
 import { AnalyticsFilterDto } from './dto/analytics-filter.dto';
-
+import { ApiTags } from '@nestjs/swagger';
+  
+@ApiTags('Analytics')
 // Routes protegees pour les utilisateurs connectes (user et admin)
 @UseGuards(JwtAuthGuard, RolesGuard('user'))
 @Controller('analytics')
