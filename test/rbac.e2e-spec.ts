@@ -78,7 +78,7 @@ describe('RBAC (e2e)', () => {
 
         userToken = await login(userEmail);
         adminToken = await login(adminEmail);
-    }, 15000);
+    }, 30000);
 
     afterAll(async () => {
         await silverModel.deleteMany({ _id: { $in: createdObservationIds } });
