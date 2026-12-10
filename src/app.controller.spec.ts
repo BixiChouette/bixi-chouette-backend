@@ -13,11 +13,11 @@ describe('AppController', () => {
     }).compile();
 
     appController = app.get<AppController>(AppController);
-  }, 15000);
+  });
 
   describe('root', () => {
     it('should return "Hello World!"', () => {
       expect(appController.getHello()).toBe('Hello World!');
-    }, 15000);
+    });
   });
 });

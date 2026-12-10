@@ -41,7 +41,7 @@ describe('AuthController', () => {
         authController = moduleRef.get(AuthController);
         userModel = moduleRef.get<Model<User>>(getModelToken(User.name));
         jwtService = moduleRef.get(JwtService);
-    }, 15000);
+    });
 
     beforeEach(async () => {
         await userModel.deleteMany({});
@@ -49,12 +49,12 @@ describe('AuthController', () => {
             email,
             password: await bcrypt.hash(password, 10),
         });
-    }, 15000);
+    });
 
     afterAll(async () => {
         await userModel.deleteMany({});
         await moduleRef.close();
-    }, 15000);
+    });
 
     describe('login()', () => {
         it('POST /auth/login returns a JWT for valid credentials', async () => {
@@ -66,20 +66,20 @@ describe('AuthController', () => {
             expect(payload.sub).toBe(savedUser.id);
             expect(payload.email).toBe(email);
             expect(payload.isAdmin).toBe(false);
-        }, 15000);
+        });
 
         it('POST /auth/login throws UnauthorizedException when the password is wrong', async () => {
             const payload = { email, password: 'wrong-password' } as LoginDto;
 
             await expect(authController.login(payload)).rejects.toThrow(UnauthorizedException);
             await expect(authController.login(payload)).rejects.toThrow('Invalid password');
-        }, 15000);
+        });
 
         it('POST /auth/login throws NotFoundException when the user does not exist', async () => {
             const payload = { email: 'not_found@example.com', password } as LoginDto;
 
             await expect(authController.login(payload)).rejects.toThrow(NotFoundException);
-        }, 15000);
+        });
     });
 
     describe('getProfile()', () => {
@@ -87,6 +87,6 @@ describe('AuthController', () => {
             const req = { user: { userId: savedUser.id, email, isAdmin: false } };
 
             expect(authController.getProfile(req as any)).toEqual(req.user);
-        }, 15000);
+        });
     });
 });

@@ -32,7 +32,7 @@ describe('UsersController', () => {
 
         userController = moduleRef.get(UsersController);
         userModel = moduleRef.get<Model<User>>(getModelToken(User.name));
-    }, 15000);
+    });
 
     // beforeEach(async () => {
     //     await userModel.deleteMany({});
@@ -42,7 +42,7 @@ describe('UsersController', () => {
         await userModel.deleteMany({});
         await userModel.db.dropDatabase();
         await moduleRef.close();
-    }, 15000);
+    });
 
     describe('createUser()', () => {
         it('POST /users creates a user with a hashed password', async () => {
@@ -59,7 +59,7 @@ describe('UsersController', () => {
             expect(res.password).not.toBe(plainPassword);
             expect(await bcrypt.compare(plainPassword, res.password)).toBe(true);
             expect(res.isAdmin).toBe(false);
-        }, 15000);
+        });
     });
 
     describe('findOneUserById()', () => {
@@ -73,14 +73,14 @@ describe('UsersController', () => {
             const res = await userController.findOneUserById(payload);
 
             expect(res.email).toBe('alice@example.com');
-        }, 15000);
+        });
 
         it('GET /users throws NotFoundException when user does not exist', async () => {
             const payload: FindUserDto = { email: 'not_found@example.com' };
 
             await expect(userController.findOneUserById(payload)).rejects.toThrow(NotFoundException);
             await expect(userController.findOneUserById(payload)).rejects.toThrow('User doesnt exist');
-        }, 15000);
+        });
     });
 
 });

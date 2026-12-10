@@ -69,7 +69,7 @@ describe('AnalyticsService', () => {
       topArrondissement: 'Ville-Marie',
       updated_at: dateMaj,
     });
-  }, 15000);
+  });
 
   // Test 2 : Verifie qu'une erreur 400 (BadRequestException) est lancee si la plage de dates est a l'envers
   it('refuse startDate apres endDate', async () => {
@@ -77,7 +77,7 @@ describe('AnalyticsService', () => {
     await expect(
       service.getKpi({ startDate: '2025-07-01', endDate: '2025-05-01' }),
     ).rejects.toThrow(BadRequestException);
-  }, 15000);
+  });
 
   // Test 3 : Verifie que getCharts trie bien les donnees, les met au format Chart.js et pagine
   it('retourne les graphiques tries pour Chart.js avec pagination', async () => {
@@ -111,5 +111,5 @@ describe('AnalyticsService', () => {
     // On verifie l'ordre des labels pour les 2 graphiques
     expect(resultat.data[0].labels).toEqual(['Ville-Marie', 'Le Plateau']);
     expect(resultat.data[1].labels).toEqual(['8', '17']);
-  }, 15000);
+  });
 });

@@ -22,24 +22,24 @@ describe('AppModule', () => {
 
         app = moduleRef.createNestApplication();
         await app.init();
-    }, 15000);
+    });
 
     afterAll(async () => {
         await app.close();
-    }, 15000);
+    });
 
     it('compiles the whole module graph', () => {
         expect(moduleRef.get(AppModule)).toBeDefined();
-    }, 15000);
+    });
 
     it('registers AppController and AppService', () => {
         expect(moduleRef.get(AppController)).toBeInstanceOf(AppController);
         expect(moduleRef.get(AppService)).toBeInstanceOf(AppService);
-    }, 15000);
+    });
 
     it('connects Mongoose using the configured database uri', () => {
         const connection = moduleRef.get<Connection>(getConnectionToken());
 
         expect(connection.readyState).toBe(1);
-    }, 15000);
+    });
 });
