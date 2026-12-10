@@ -23,7 +23,7 @@ describe('UsersController', () => {
 
         moduleRef = await Test.createTestingModule({
             imports: [
-                MongooseModule.forRoot(uri, { dbName: 'bixi_chouette_test' }),
+                MongooseModule.forRoot(uri, { dbName: 'bixi_chouette_test_auth' }),
                 MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
             ],
             controllers: [UsersController],
@@ -40,6 +40,7 @@ describe('UsersController', () => {
 
     afterAll(async () => {
         await userModel.deleteMany({});
+        await userModel.db.dropDatabase();
         await moduleRef.close();
     }, 15000);
 
