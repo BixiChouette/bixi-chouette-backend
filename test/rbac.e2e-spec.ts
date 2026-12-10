@@ -81,8 +81,12 @@ describe('RBAC (e2e)', () => {
     });
 
     afterAll(async () => {
-        await silverModel.deleteMany({ _id: { $in: createdObservationIds } });
-        await userModel.deleteMany({ email: { $in: [userEmail, adminEmail] } });
+        if (silverModel) {
+            await silverModel.deleteMany({ _id: { $in: createdObservationIds } });
+        }
+        if (userModel) {
+            await userModel.deleteMany({ email: { $in: [userEmail, adminEmail] } });
+        }
         await app?.close();
     });
 
