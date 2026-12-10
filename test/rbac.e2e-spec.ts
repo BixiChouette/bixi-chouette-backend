@@ -78,13 +78,13 @@ describe('RBAC (e2e)', () => {
 
         userToken = await login(userEmail);
         adminToken = await login(adminEmail);
-    }, 30000);
+    });
 
     afterAll(async () => {
         await silverModel.deleteMany({ _id: { $in: createdObservationIds } });
         await userModel.deleteMany({ email: { $in: [userEmail, adminEmail] } });
-        await app.close();
-    }, 15000);
+        await app?.close();
+    });
 
     describe('anonymous (no token)', () => {
         it.each<[string, Method, string]>([
@@ -98,7 +98,7 @@ describe('RBAC (e2e)', () => {
             const res = await call(method, url);
 
             expect(res.status).toBe(401);
-        }, 15000);
+        });
     });
 
     describe('invalid tokens', () => {
@@ -106,7 +106,7 @@ describe('RBAC (e2e)', () => {
             const res = await call('delete', `/observations/${unknownId}`, 'not.a.valid.token');
 
             expect(res.status).toBe(401);
-        }, 15000);
+        });
 
         it('rejects a forged admin token signed with another secret', async () => {
             const forged = new JwtService({ secret: 'not-the-real-secret' }).sign({
@@ -118,7 +118,7 @@ describe('RBAC (e2e)', () => {
             const res = await call('delete', `/observations/${unknownId}`, forged);
 
             expect(res.status).toBe(401);
-        }, 15000);
+        });
     });
 
     describe('regular user (isAdmin: false)', () => {
@@ -126,13 +126,13 @@ describe('RBAC (e2e)', () => {
             const res = await call('get', `/observations/${unknownId}`, userToken);
 
             expectAllowed(res.status);
-        }, 15000);
+        });
 
         it('can read their own profile', async () => {
             const res = await call('get', '/auth/profile', userToken).expect(200);
 
             expect(res.body).toMatchObject({ email: userEmail, isAdmin: false });
-        }, 15000);
+        });
 
         it.each<[string, Method, string]>([
             ['POST /observations', 'post', '/observations'],
@@ -142,7 +142,7 @@ describe('RBAC (e2e)', () => {
             const res = await call(method, url, userToken).send(validObservation());
 
             expect(res.status).toBe(403);
-        }, 15000);
+        });
     });
 
     describe('admin (isAdmin: true)', () => {
@@ -150,13 +150,13 @@ describe('RBAC (e2e)', () => {
             const res = await call('get', `/observations/${unknownId}`, adminToken);
 
             expectAllowed(res.status);
-        }, 15000);
+        });
 
         it('can read their own profile', async () => {
             const res = await call('get', '/auth/profile', adminToken).expect(200);
 
             expect(res.body).toMatchObject({ email: adminEmail, isAdmin: true });
-        }, 15000);
+        });
 
         it('can create an observation (POST)', async () => {
             const res = await call('post', '/observations', adminToken).send(validObservation());
@@ -167,7 +167,7 @@ describe('RBAC (e2e)', () => {
             if (res.status === 201 && res.body._id) {
                 createdObservationIds.push(res.body._id);
             }
-        }, 15000);
+        });
 
         it('can update an observation (PATCH)', async () => {
             const res = await call('patch', `/observations/${unknownId}`, adminToken).send({
@@ -175,12 +175,12 @@ describe('RBAC (e2e)', () => {
             });
 
             expectAllowed(res.status);
-        }, 15000);
+        });
 
         it('can delete an observation (DELETE)', async () => {
             const res = await call('delete', `/observations/${unknownId}`, adminToken);
 
             expectAllowed(res.status);
-        }, 15000);
+        });
     });
 });

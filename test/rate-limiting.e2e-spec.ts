@@ -14,11 +14,11 @@ describe('Rate Limiting', () => {
 
         app = moduleFixture.createNestApplication();
         await app.init();
-    }, 15000);
+    });
 
     afterEach(async () => {
-        await app.close();
-    }, 15000);
+        await app?.close();
+    });
 
     it('should return 429 after limit is exceeded', async () => {
         const limit = 100;
@@ -33,5 +33,5 @@ describe('Rate Limiting', () => {
             .expect(429);
 
         expect(res.body.message).toContain('ThrottlerException');
-    }, 60000);
+    });
 });
