@@ -1,5 +1,5 @@
 import { IsDate, IsInt, IsOptional, IsString } from 'class-validator';
-import { PageOptionsDto } from '../../common/pagination/dto/page-options.dto.js';
+import { PageOptionsDto } from '../../common/pagination/dto/page-options.dto';
 
 export class ObservationsPageOptionsDto extends PageOptionsDto {
   @IsString()
