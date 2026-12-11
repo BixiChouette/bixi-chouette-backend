@@ -13,12 +13,13 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
-    "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
-    "test": "jest",
+    "lint": "eslint \"{src,apps,libs,test}/**/*.ts\"",
+    "test": "jest --setupFiles dotenv/config",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./test/jest-e2e.json"
+    "test:e2e": "jest --config ./test/jest-e2e.json",
+    "test:all": "jest --config ./test/jest-e2e.json && jest --coverage"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
@@ -54,15 +55,17 @@
     "@types/jest": "^30.0.0",
     "@types/node": "^24.0.0",
     "@types/passport-jwt": "^4.0.2",
-    "@types/supertest": "^7.0.0",
+    "@types/supertest": "^7.2.1",
+    "dotenv": "^18.0.10",
     "eslint": "^9.18.0",
     "eslint-config-prettier": "^10.0.1",
     "eslint-plugin-prettier": "^5.2.2",
     "globals": "^17.0.0",
     "jest": "^30.0.0",
+    "mongodb-memory-server": "^11.4.0",
     "prettier": "^3.4.2",
     "source-map-support": "^0.5.21",
-    "supertest": "^7.0.0",
+    "supertest": "^7.3.2",
     "ts-jest": "^29.2.5",
     "ts-loader": "^9.5.2",
     "ts-node": "^10.9.2",
@@ -76,6 +79,9 @@
       "json",
       "ts"
     ],
+    "setupFiles": [
+      "<rootDir>/../test/setup-env.ts"
+    ],
     "rootDir": "src",
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
@@ -85,9 +91,17 @@
       "**/*.(t|j)s"
     ],
     "coverageDirectory": "../coverage",
+    "coverageThreshold": {
+      "global": {
+        "lines": 70
+      }
+    },
     "testEnvironment": "node",
+    "moduleNameMapper": {
+      "^@nestjs/mapped-types$": "<rootDir>/../test/mapped-types.stub.ts"
+    },
     "transformIgnorePatterns": [
-      "/node_modules/(?!(@nestjs/mongoose|@nestjs/config|@nestjs/passport|@nestjs/jwt)/)"
+      "/node_modules/(?!(@nestjs/mongoose|@nestjs/config|@nestjs/passport|@nestjs/jwt|@nestjs/schedule)/)"
     ]
   },
   "allowScripts": {

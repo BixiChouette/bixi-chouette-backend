@@ -3,7 +3,25 @@
   "rootDir": ".",
   "testEnvironment": "node",
   "testRegex": ".e2e-spec.ts$",
+  "setupFiles": ["<rootDir>/setup-env.ts"],
   "transform": {
-    "^.+\\.(t|j)s$": "ts-jest"
-  }
+    "^.+\\.(t|j)s$": [
+      "ts-jest",
+      {
+        "tsconfig": {
+          "module": "nodenext",
+          "moduleResolution": "nodenext",
+          "resolvePackageJsonExports": true,
+          "esModuleInterop": true,
+          "allowJs": true
+        }
+      }
+    ]
+  },
+  "moduleNameMapper": {
+    "^@nestjs/mapped-types$": "<rootDir>/mapped-types.stub.ts"
+  },
+  "transformIgnorePatterns": [
+    "node_modules/(?!(@nestjs/mongoose|@nestjs/config|@nestjs/passport|@nestjs/jwt|@nestjs/schedule)/)"
+  ]
 }

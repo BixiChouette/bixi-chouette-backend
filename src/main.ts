@@ -7,6 +7,17 @@ import { setupSwagger } from './common/swagger/setup-swagger';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.use(helmet());
+
+  app.enableCors({
+    origin: [
+      'http://localhost:3000', // test
+      'http://localhost:5173', // vite dev
+      'http://localhost:4173', // vite preview
+      'https://bixi-chouette-frontend.onrender.com/', // prod
+    ],
+    credentials: true,
+  });
+
   app.setGlobalPrefix('api');
 
   // Versionnage de l'API : /api/v1

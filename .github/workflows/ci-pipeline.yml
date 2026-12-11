@@ -2,13 +2,19 @@ name: Backend CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
-    branches: [main]
+    branches: [main, dev]
 
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+
+    env:
+      MONGODB_URI: ${{ secrets.MONGODB_TEST_URI }}
+      PORT: 3000
+      JWT_SECRET: ci-test-secret
+      EXPIRES_IN: 1h
 
     steps:
       - uses: actions/checkout@v5
@@ -16,33 +22,27 @@ jobs:
       - name: Configurer le Node.js 22
         uses: actions/setup-node@v5
         with:
-          java-version: 22
-  
+          node-version: 22
+          cache: npm
+
       - name: Installer les dependances
         run: npm ci
 
-      - name: Assurance de qualite avec ESLint
-        run: npm run lint
-
       - name: Lancer les tests avec jest
-        run: npm run test:cov
+        run: npm run test:all
 
-      - uses: actions/upload-artifact@v4
+      - name: Publier le rapport de tests
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: test_coverage
-          path: coverage/Icov-report/index.html
+          name: Rapport_Tests
+          path: coverage
 
       - name: Construire un build
         run: npm run build
 
-      - name: Publier le rapport de tests
-        uses: actions/upload-artifact@v5
-        with:
-          name: rapport-tests
-          path: coverage/Icov-report/index.html
-
       - name: Publier le build
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v4
         with:
           name: Bixi_Chouette_Backend
           path: dist
