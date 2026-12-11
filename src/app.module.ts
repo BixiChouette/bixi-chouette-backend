@@ -15,6 +15,7 @@ import { ObservationsModule } from './observations/observations.module';
 import { APP_FILTER } from '@nestjs/core';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { UsersModule } from './users/users.module';
+import { PipelineModule } from './pipeline/pipeline.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { UsersModule } from './users/users.module';
       validationSchema: Joi.object({
         MONGODB_URI: Joi.string().required(),
         PORT: Joi.number().default(3000),
+        PYTHON_BIN: Joi.string().default('python3')
       }),
     }),
 
@@ -47,6 +49,7 @@ import { UsersModule } from './users/users.module';
       },
     ]),
     UsersModule,
+    PipelineModule,
   ],
   controllers: [AppController],
   providers: [
@@ -55,4 +58,4 @@ import { UsersModule } from './users/users.module';
     { provide: APP_GUARD, useClass: ThrottlerGuard },
   ],
 })
-export class AppModule {}
+export class AppModule { }
