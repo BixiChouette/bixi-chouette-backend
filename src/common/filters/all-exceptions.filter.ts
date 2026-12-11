@@ -49,6 +49,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       message,
       error: HttpStatus[status] ?? 'Error',
       timestamp: new Date().toISOString(),
+      path: req.url,
     };
     res.status(status).json(errorResponse);
   }
