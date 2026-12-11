@@ -18,7 +18,12 @@ def charger_silver(df, taille_lot=5000):
 
     records = df.to_dict("records")
     col = get_collection("silver_trips")
-    
+
+    # Rafraîchissement complet : on vide la collection avant de réinsérer,
+    # sinon chaque exécution du pipeline dupliquerait tous les trajets
+    supprimes = col.delete_many({}).deleted_count
+    print(f"{supprimes} anciens trajets supprimés de silver_trips.")
+
     # Insertion par paquets de 5 000
     for i in range(0, len(records), taille_lot):
         col.insert_many(records[i:i + taille_lot], ordered=False)
