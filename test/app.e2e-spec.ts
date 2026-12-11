@@ -105,6 +105,6 @@ describe('Swagger docs (e2e)', () => {
   });
 
   afterEach(async () => {
-    await app?.close();
+    await docsApp?.close();
   });
 });

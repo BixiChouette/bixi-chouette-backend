@@ -19,7 +19,8 @@
     ]
   },
   "moduleNameMapper": {
-    "^@nestjs/mapped-types$": "<rootDir>/mapped-types.stub.ts"
+    "^src/(.*)$": "<rootDir>/../src/$1",
+    "^(\\.{1,2}/.*)\\.js$": "$1"
   },
   "transformIgnorePatterns": [
     "node_modules/(?!(@nestjs/mongoose|@nestjs/config|@nestjs/passport|@nestjs/jwt|@nestjs/schedule)/)"
