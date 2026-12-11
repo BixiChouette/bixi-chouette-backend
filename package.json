@@ -54,9 +54,9 @@
     "@types/express": "^5.0.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.0.0",
+    "@types/passport-jwt": "^4.0.2",
     "@types/supertest": "^7.2.1",
     "dotenv": "^18.0.10",
-    "@types/passport-jwt": "^4.0.2",
     "eslint": "^9.18.0",
     "eslint-config-prettier": "^10.0.1",
     "eslint-plugin-prettier": "^5.2.2",
@@ -101,7 +101,7 @@
       "^@nestjs/mapped-types$": "<rootDir>/../test/mapped-types.stub.ts"
     },
     "transformIgnorePatterns": [
-      "/node_modules/(?!(@nestjs/mongoose|@nestjs/config|@nestjs/passport|@nestjs/jwt)/)"
+      "/node_modules/(?!(@nestjs/mongoose|@nestjs/config|@nestjs/passport|@nestjs/jwt|@nestjs/schedule)/)"
     ]
   },
   "allowScripts": {
