@@ -22,6 +22,6 @@
     "^@nestjs/mapped-types$": "<rootDir>/mapped-types.stub.ts"
   },
   "transformIgnorePatterns": [
-    "node_modules/(?!(@nestjs/mongoose|@nestjs/config|@nestjs/passport|@nestjs/jwt)/)"
+    "node_modules/(?!(@nestjs/mongoose|@nestjs/config|@nestjs/passport|@nestjs/jwt|@nestjs/schedule)/)"
   ]
 }
