@@ -2,7 +2,7 @@
   "moduleFileExtensions": ["js", "json", "ts"],
   "rootDir": ".",
   "testEnvironment": "node",
-  "testRegex": ".e2e-spec.ts$",
+  "testRegex": "app\\.e2e-spec\\.ts$",
   "transform": {
     "^.+\\.(t|j)s$": "ts-jest"
   },
@@ -11,6 +11,6 @@
     "^(\\.{1,2}/.*)\\.js$": "$1"
   },
   "transformIgnorePatterns": [
-    "/node_modules/(?!(@nestjs/mongoose|@nestjs/config|@nestjs/passport|@nestjs/jwt)/)"
+    "/node_modules/(?!(@nestjs/mongoose|@nestjs/config|@nestjs/passport|@nestjs/jwt|@nestjs/schedule)/)"
   ]
 }

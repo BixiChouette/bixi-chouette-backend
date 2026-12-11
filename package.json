@@ -88,7 +88,7 @@
     "coverageDirectory": "../coverage",
     "testEnvironment": "node",
     "transformIgnorePatterns": [
-      "/node_modules/(?!(@nestjs/mongoose|@nestjs/config|@nestjs/passport|@nestjs/jwt)/)"
+      "/node_modules/(?!(@nestjs/mongoose|@nestjs/config|@nestjs/passport|@nestjs/jwt|@nestjs/schedule)/)"
     ]
   },
   "allowScripts": {

@@ -1,6 +1,278 @@
 {
   "openapi": "3.0.0",
   "paths": {
+    "/api/v1/admin/pipeline/run": {
+      "post": {
+        "operationId": "AdminController_runManualPipeline_v1",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "Exécution créée et pipeline lancé en arrière-plan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineRunDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Une exécution du pipeline est déjà en cours",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Démarrage manuel du pipeline ETL",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/health": {
+      "get": {
+        "operationId": "AdminController_getHealth_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "État de santé récupéré",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHealthDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Récupération de l’état de santé administrateur",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/pipeline/runs": {
+      "get": {
+        "operationId": "PipelineController_listRuns_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Exécutions récupérées",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PipelineRunDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Récupération des 20 dernières exécutions du pipeline",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/pipeline/runs/{id}": {
+      "get": {
+        "operationId": "PipelineController_findRun_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Identifiant MongoDB de l’exécution",
+            "schema": {
+              "example": "64f1a2bc3de4f56789012345",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exécution récupérée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineRunDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Récupération d’une exécution du pipeline par son identifiant",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/api/v1/analytics/kpi": {
       "get": {
         "operationId": "AnalyticsController_getKpi_v1",
@@ -1001,6 +1273,61 @@
       }
     },
     "schemas": {
+      "PipelineRunDto": {
+        "type": "object",
+        "properties": {
+          "trigger": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "manual"
+            ],
+            "example": "manual"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "success",
+              "failed"
+            ],
+            "example": "success"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-12-11T12:34:56.996Z"
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-12-11T12:35:20.996Z"
+          },
+          "durationMs": {
+            "type": "number",
+            "minimum": 0,
+            "example": 24000
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+              "bronze": 100,
+              "silver": 98,
+              "gold": 12
+            }
+          },
+          "error": {
+            "type": "string",
+            "example": "Le script Python a échoué"
+          }
+        },
+        "required": [
+          "trigger",
+          "status",
+          "startedAt"
+        ]
+      },
       "ErrorResponseDto": {
         "type": "object",
         "properties": {
@@ -1035,6 +1362,78 @@
           "message",
           "error",
           "timestamp"
+        ]
+      },
+      "DatabaseHealthDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "connected",
+              "disconnected"
+            ],
+            "example": "connected"
+          },
+          "latencyMs": {
+            "type": "object",
+            "nullable": true,
+            "minimum": 0,
+            "example": 12
+          }
+        },
+        "required": [
+          "status",
+          "latencyMs"
+        ]
+      },
+      "PipelineHealthDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "unavailable"
+            ],
+            "example": "unavailable"
+          },
+          "latestRun": {
+            "type": "object",
+            "nullable": true,
+            "example": null
+          },
+          "recentErrorLogs": {
+            "type": "object",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "status",
+          "latestRun",
+          "recentErrorLogs"
+        ]
+      },
+      "AdminHealthDto": {
+        "type": "object",
+        "properties": {
+          "database": {
+            "$ref": "#/components/schemas/DatabaseHealthDto"
+          },
+          "bronzeObservations": {
+            "type": "object",
+            "nullable": true,
+            "minimum": 0,
+            "example": 12540
+          },
+          "pipeline": {
+            "$ref": "#/components/schemas/PipelineHealthDto"
+          }
+        },
+        "required": [
+          "database",
+          "bronzeObservations",
+          "pipeline"
         ]
       },
       "LoginDto": {

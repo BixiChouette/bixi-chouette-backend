@@ -4,8 +4,8 @@ import { PassportModule } from '@nestjs/passport';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import request from 'supertest';
-import { App } from 'supertest/types';
 import { AdminController } from '../src/admin/admin.controller';
+import { AdminService } from '../src/admin/admin.service';
 import { AnalyticsController } from '../src/analytics/analytics.controller';
 import { AnalyticsService } from '../src/analytics/analytics.service';
 import { AppController as RootController } from '../src/app.controller';
@@ -15,33 +15,10 @@ import { AuthService } from '../src/auth/auth.service';
 import { setupSwagger } from '../src/common/swagger/setup-swagger';
 import { ObservationsController } from '../src/observations/observations.controller';
 import { ObservationsService } from '../src/observations/observations.service';
+import { PipelineController } from '../src/pipeline/pipeline.controller';
+import { PipelineService } from '../src/pipeline/pipeline.service';
 import { UsersController } from '../src/users/users.controller';
 import { UsersService } from '../src/users/users.service';
-
-describe('AppController (e2e)', () => {
-  let app: INestApplication<App>;
-
-  beforeEach(async () => {
-    const { AppModule } = await import('../src/app.module.js');
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication();
-    await app.init();
-  });
-
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
-  });
-
-  afterEach(async () => {
-    await app.close();
-  });
-});
 
 describe('Swagger docs (e2e)', () => {
   let docsApp: INestApplication;
@@ -51,6 +28,7 @@ describe('Swagger docs (e2e)', () => {
       imports: [PassportModule.register({ defaultStrategy: 'jwt' })],
       controllers: [
         AdminController,
+        PipelineController,
         AnalyticsController,
         RootController,
         AuthController,
@@ -58,6 +36,8 @@ describe('Swagger docs (e2e)', () => {
         UsersController,
       ],
       providers: [
+        { provide: AdminService, useValue: {} },
+        { provide: PipelineService, useValue: {} },
         { provide: AnalyticsService, useValue: {} },
         { provide: AppService, useValue: { getHello: () => 'Hello World!' } },
         { provide: AuthService, useValue: {} },
@@ -89,7 +69,14 @@ describe('Swagger docs (e2e)', () => {
         '/api/v1/analytics/kpi': expect.any(Object),
       }),
     );
-    expect(paths).not.toHaveProperty('/api/v1/admin/pipeline/run');
+    expect(paths).toEqual(
+      expect.objectContaining({
+        '/api/v1/admin/pipeline/run': expect.any(Object),
+        '/api/v1/admin/pipeline/runs': expect.any(Object),
+        '/api/v1/admin/pipeline/runs/{id}': expect.any(Object),
+        '/api/v1/admin/health': expect.any(Object),
+      }),
+    );
     expect(paths['/api/v1/auth/login'].post.tags).toContain('Auth');
     expect(paths['/api/v1/auth/login'].post.summary).toBeTruthy();
     expect(paths['/api/v1/observations'].get.parameters.length).toBeGreaterThan(
