@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe, VersioningType } from '@nestjs/common';
 import { AppModule } from './app.module';
 import helmet from 'helmet';
+import { setupSwagger } from './common/swagger/setup-swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -14,15 +15,18 @@ async function bootstrap() {
     defaultVersion: '1',
   });
 
-   // Validation globale des DTO
-    app.useGlobalPipes(
+  // Validation globale des DTO
+  app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
+      transformOptions: {
+        enableImplicitConversion: true
+      }
     }),
   );
-
+  setupSwagger(app);
   await app.listen(process.env.PORT ?? 3000);
 }
 
