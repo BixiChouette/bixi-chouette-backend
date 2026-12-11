@@ -1,21 +1,21 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { MongooseModule } from '@nestjs/mongoose';
-import * as Joi from 'joi';
-import { DatabaseModule } from './database/database.module';
-import { APP_GUARD } from '@nestjs/core';
+import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
-import databaseConfig from './config/database.config';
+import * as Joi from 'joi';
+import { AdminModule } from './admin/admin.module';
+import { AnalyticsModule } from './analytics/analytics.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { AnalyticsModule } from './analytics/analytics.module';
 import { AuthModule } from './auth/auth.module';
-import { AdminModule } from './admin/admin.module';
-import { ObservationsModule } from './observations/observations.module';
-import { APP_FILTER } from '@nestjs/core';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
-import { UsersModule } from './users/users.module';
+import databaseConfig from './config/database.config';
+import { DatabaseModule } from './database/database.module';
+import { ObservationsModule } from './observations/observations.module';
 import { PipelineModule } from './pipeline/pipeline.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -51,6 +51,7 @@ import { PipelineModule } from './pipeline/pipeline.module';
     ]),
     UsersModule,
     PipelineModule,
+    ScheduleModule.forRoot(),
   ],
   controllers: [AppController],
   providers: [

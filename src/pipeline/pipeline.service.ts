@@ -1,6 +1,7 @@
 import { ConflictException, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
+import { Cron } from '@nestjs/schedule';
 import { spawn } from 'child_process';
 import { Model } from 'mongoose';
 import * as path from 'path';
@@ -31,6 +32,19 @@ export class PipelineService implements OnModuleInit {
         );
         if (modifiedCount > 0) {
             this.logger.warn(`${modifiedCount} exécution(s) interrompue(s) marquée(s) en échec`);
+        }
+    }
+
+    // Tous les jours à 3 h (heure de Montréal).
+    // Les données BIXI sont publiées au plus une fois par mois : une exécution
+    // quotidienne suffit, la nuit, quand l'API est peu utilisée.
+    @Cron('0 3 * * *', { name: 'pipeline-quotidien', timeZone: 'America/Montreal' })
+    async executionPlanifiee() {
+        try {
+            await this.start('scheduled');
+        } catch (err) {
+            // ex. : un admin a lancé le pipeline juste avant (409) → on saute ce tour
+            this.logger.warn(`Exécution planifiée ignorée : ${(err as Error).message}`);
         }
     }
 
