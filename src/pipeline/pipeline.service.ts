@@ -104,14 +104,19 @@ export class PipelineService implements OnModuleInit {
     }
 
     // Lance pipeline.py et renvoie le résultat lu dans sa sortie
-    // Lance pipeline.py et renvoie le résultat lu dans sa sortie
     private spawnPython(): Promise<Record<string, unknown> | null> {
-        const pythonBin = this.config.get<string>('PYTHON_BIN', 'python3');
-        const script = path.join('python-pipeline', 'pipeline.py');
+        const rawPythonBin = this.config.get<string>('PYTHON_BIN', 'python3');
+        // Si PYTHON_BIN est un chemin relatif (ex. python-pipeline\.venv\...), on le résout depuis la racine du projet
+        const pythonBin = rawPythonBin.includes('/') || rawPythonBin.includes('\\')
+            ? path.resolve(process.cwd(), rawPythonBin)
+            : rawPythonBin;
+
+        const scriptDir = path.resolve(process.cwd(), 'python-pipeline');
         const timeoutMs = Number(this.config.get('PIPELINE_TIMEOUT_MS', 900000));
 
         return new Promise((resolve, reject) => {
-            const child = spawn(pythonBin, [script]);
+            const child = spawn(pythonBin, ['pipeline.py'], { cwd: scriptDir });
+            // ... reste du code inchangé
 
             let stdout = '';
             let stderr = '';
