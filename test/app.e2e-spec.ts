@@ -1,4 +1,5 @@
 import { INestApplication, VersioningType } from '@nestjs/common';
+import { afterEach, beforeAll, describe, it } from '@jest/globals';
 import { Test, TestingModule } from '@nestjs/testing';
 import { PassportModule } from '@nestjs/passport';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -103,7 +104,7 @@ describe('Swagger docs (e2e)', () => {
     }
   });
 
-  afterAll(async () => {
-    await docsApp.close();
+  afterEach(async () => {
+    await app?.close();
   });
 });
