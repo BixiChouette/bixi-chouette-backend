@@ -1,4 +1,4 @@
-import { Controller, Get, HttpCode, NotFoundException, Param, Post, UseGuards } from '@nestjs/common';
+import { Controller, Get, NotFoundException, Param, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../common/guards/jwt.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
@@ -11,12 +11,6 @@ import { PipelineService } from './pipeline.service';
 @Controller('admin/pipeline')
 export class PipelineController {
     constructor(private readonly pipeline: PipelineService) { }
-
-    @Post('run')
-    @HttpCode(202)
-    run() {
-        return this.pipeline.start('manual');
-    }
 
     // cherche les 20 dernières exécutions
     @Get('runs')

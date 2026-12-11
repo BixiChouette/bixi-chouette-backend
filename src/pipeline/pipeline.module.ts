@@ -10,5 +10,6 @@ import { PipelineController } from './pipeline.controller';
   ],
   controllers: [PipelineController],
   providers: [PipelineService],
+  exports: [PipelineService],
 })
 export class PipelineModule { }
