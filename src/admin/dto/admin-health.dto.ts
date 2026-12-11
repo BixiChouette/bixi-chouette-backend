@@ -12,10 +12,20 @@ class PipelineHealthDto {
   @ApiProperty({ enum: ['unavailable'], example: 'unavailable' })
   status!: 'unavailable';
 
-  @ApiProperty({ type: 'object', nullable: true, example: null })
+  @ApiProperty({
+    type: 'object',
+    additionalProperties: true,
+    nullable: true,
+    example: null,
+  })
   latestRun!: null;
 
-  @ApiProperty({ type: 'object', nullable: true, example: null })
+  @ApiProperty({
+    type: 'object',
+    additionalProperties: true,
+    nullable: true,
+    example: null,
+  })
   recentErrorLogs!: null;
 }
 
