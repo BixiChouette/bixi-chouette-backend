@@ -17,6 +17,7 @@ describe('AdminService', () => {
     db: { admin: jest.Mock } | null;
   };
   let mockPipelineStart: jest.Mock;
+  let mockPipelineListRuns: jest.Mock;
 
   beforeEach(async () => {
     mockPing = jest.fn().mockResolvedValue({ ok: 1 });
@@ -31,6 +32,7 @@ describe('AdminService', () => {
     };
 
     mockPipelineStart = jest.fn();
+    mockPipelineListRuns = jest.fn().mockResolvedValue([]);
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -45,7 +47,10 @@ describe('AdminService', () => {
         },
         {
           provide: PipelineService,
-          useValue: { start: mockPipelineStart },
+          useValue: {
+            start: mockPipelineStart,
+            listRuns: mockPipelineListRuns,
+          },
         },
       ],
     }).compile();
@@ -70,22 +75,38 @@ describe('AdminService', () => {
     expect(resultat).toEqual(fakeRun);
   });
 
-  // Test 2 : Verifie que getHealth renvoie "connected", la latence et le nombre d'observations bronze
-  it('retourne un etat connected avec la latence et le compte bronze_trips quand MongoDB repond', async () => {
+  // Test 2 : Verifie que getHealth renvoie "connected", la latence, le compte bronze_trips et l'etat pipeline
+  it('retourne un etat connected avec la latence, le compte bronze_trips et les runs pipeline quand MongoDB repond', async () => {
+    const finishedAt = new Date('2026-12-11T13:05:00.000Z');
     mockCountExec.mockResolvedValueOnce(4250);
+    mockPipelineListRuns.mockResolvedValueOnce([
+      {
+        status: 'success',
+        startedAt: new Date('2026-12-11T13:04:00.000Z'),
+        finishedAt,
+        durationMs: 60000,
+      },
+      {
+        status: 'failed',
+        startedAt: new Date('2026-12-11T12:00:00.000Z'),
+        error: 'Python failed',
+      },
+    ]);
 
     const resultat = await service.getHealth();
 
     expect(mockPing).toHaveBeenCalledTimes(1);
     expect(mockCountDocuments).toHaveBeenCalledTimes(1);
+    expect(mockPipelineListRuns).toHaveBeenCalledTimes(1);
     expect(resultat.database.status).toBe('connected');
     expect(typeof resultat.database.latencyMs).toBe('number');
     expect(resultat.database.latencyMs).toBeGreaterThanOrEqual(0);
     expect(resultat.bronzeObservations).toBe(4250);
     expect(resultat.pipeline).toEqual({
-      status: 'unavailable',
-      latestRun: null,
-      recentErrorLogs: null,
+      status: 'success',
+      latestRun: finishedAt,
+      latestDurationMs: 60000,
+      recentErrorLogs: ['Python failed'],
     });
   });
 
@@ -97,6 +118,7 @@ describe('AdminService', () => {
 
     expect(mockPing).not.toHaveBeenCalled();
     expect(mockCountDocuments).not.toHaveBeenCalled();
+    expect(mockPipelineListRuns).not.toHaveBeenCalled();
     expect(resultat).toEqual({
       database: {
         status: 'disconnected',
@@ -106,6 +128,7 @@ describe('AdminService', () => {
       pipeline: {
         status: 'unavailable',
         latestRun: null,
+        latestDurationMs: null,
         recentErrorLogs: null,
       },
     });
