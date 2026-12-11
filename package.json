@@ -21,7 +21,7 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "export:openapi": "ts-node -r tsconfig-paths/register scripts/export-openapi.ts"
+    "export:openapi": "ts-node -r tsconfig-paths/register scripts/export-openapi.ts",
     "test:all": "jest --config ./test/jest-e2e.json && jest --coverage"
   },
   "dependencies": {
