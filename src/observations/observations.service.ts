@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import * as crypto from 'crypto';
 import csv from 'csv-parser';
@@ -97,6 +97,10 @@ export class ObservationsService {
   }
 
   async findAllObservations(dto: ObservationsPageOptionsDto): Promise<PageDto<SilverTrip>> {
+    if (dto.startDate && dto.endDate && dto.startDate > dto.endDate) {
+      throw new BadRequestException('startDate must be on or before endDate');
+    }
+
     const allSilverObservations = await this.silverModel.find().exec()
     return paginate(allSilverObservations, dto)
   }

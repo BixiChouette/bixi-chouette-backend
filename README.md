@@ -57,6 +57,20 @@ $ npm run test:e2e
 $ npm run test:cov
 ```
 
+## API documentation
+
+The Swagger UI and OpenAPI JSON are available without authentication at
+`/api/docs` and `/api/docs-json`. Keep these routes enabled on Render for the
+school project.
+
+After changing API routes, regenerate the Postman import file with:
+
+```bash
+npm run export:openapi
+```
+
+Import `docs/openapi.json` into Postman using **Import → File**.
+
 ## Deployment
 
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.

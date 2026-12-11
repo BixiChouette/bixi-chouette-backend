@@ -10,11 +10,14 @@ export function setupSwagger(app: INestApplication) {
     .addTag('Auth')
     .addTag('Observations')
     .addTag('Analytics')
+    .addTag('Users')
     .addTag('Admin')
+    .addTag('App')
     .build();
 
     const document = SwaggerModule.createDocument(app, config);
     SwaggerModule.setup('api/docs', app, document, {
-    swaggerOptions: { persistAuthorization: true, tagsSorter: 'alpha' },
+        jsonDocumentUrl: 'api/docs-json',
+        swaggerOptions: { persistAuthorization: true, tagsSorter: 'alpha' },
     });
 }
