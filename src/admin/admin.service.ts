@@ -2,6 +2,8 @@ import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { Injectable } from '@nestjs/common';
 import { Connection, Model } from 'mongoose';
 import { BronzeTrip } from '../schemas/bronze-trip.schema';
+import { PipelineRunDocument } from '../schemas/pipeline-run.schema';
+import { PipelineService } from '../pipeline/pipeline.service';
 
 export interface AdminHealth {
     database: {
@@ -16,28 +18,16 @@ export interface AdminHealth {
     };
 }
 
-enum StatutInterne {
-  LANCER = 'LANCER',
-  REUSSI = 'REUSSI',
-  ECHEC = 'ECHEC'
-}
-
 @Injectable()
 export class AdminService {
-    private pipelineStatus: StatutInterne;
-
     constructor(
         @InjectConnection() private readonly connection: Connection,
         @InjectModel(BronzeTrip.name) private readonly bronzeTripModel: Model<BronzeTrip>,
-    ) {
-        this.pipelineStatus = StatutInterne.REUSSI;
-    }
-    public runManualPipeline(): any {
-        if(StatutInterne.LANCER === this.pipelineStatus) {
-            return { message: 'Pipeline is already running.' };
-        }
-        // En attente de l'implémentation du module Observation / Analytics
-        return { message: 'Manual pipeline run initiated.' };
+        private readonly pipelineService: PipelineService,
+    ) {}
+
+    public runManualPipeline(): Promise<PipelineRunDocument> {
+        return this.pipelineService.start('manual');
     }
 
     public async getHealth(): Promise<AdminHealth> {
