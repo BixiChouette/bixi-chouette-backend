@@ -11,8 +11,9 @@ async function bootstrap() {
   app.enableCors({
     origin: [
       'http://localhost:3000', // test
-      'http://localhost:5173', // dev
-      'http://localhost:4173', // prod
+      'http://localhost:5173', // vite dev
+      'http://localhost:4173', // vite preview
+      'https://bixi-chouette-frontend.onrender.com/', // prod
     ],
     credentials: true,
   });
