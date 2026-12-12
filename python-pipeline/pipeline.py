@@ -9,12 +9,13 @@ from extract.extract import extraire_bronze
 from transform.clean_silver import nettoyer_vers_silver
 from transform.compute_gold import calculer_gold
 from load.load import charger_silver, charger_gold
+from ingest.ingest import ingest_bronze
 
 def executer_pipeline():
     print("Démarrage du pipeline")
 
     # 1. Extraction Bronze
-    df_bronze = extraire_bronze()
+    df_bronze = ingest_bronze()
     if df_bronze.empty:
         print("Aucune donnée dans Bronze. Exécutez d'abord l'import CSV.")
         return {"bronze": 0, "silver": 0, "gold": 0}
