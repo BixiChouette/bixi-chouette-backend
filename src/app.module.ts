@@ -26,7 +26,7 @@ import { UsersModule } from './users/users.module';
         MONGODB_URI: Joi.string().required(),
         PORT: Joi.number().default(3000),
         PYTHON_BIN: Joi.string().default('python3'),
-        PIPELINE_TIMEOUT_MS: Joi.number().default(900000)
+        PIPELINE_TIMEOUT_MS: Joi.number().default(900000),
       }),
     }),
 
@@ -60,4 +60,4 @@ import { UsersModule } from './users/users.module';
     { provide: APP_GUARD, useClass: ThrottlerGuard },
   ],
 })
-export class AppModule { }
+export class AppModule {}

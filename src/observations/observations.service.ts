@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import * as crypto from 'crypto';
 import csv from 'csv-parser';
@@ -12,11 +16,11 @@ import { BronzeTrip } from '../schemas/bronze-trip.schema';
 import { CreateObservationDto } from './dto/create-observation.dto';
 import { UpdateObservationDto } from './dto/update-observation.dto';
 
-const OBSERVATION_LIMIT = 100000
+const OBSERVATION_LIMIT = 100000;
 
 function findOrThrow(obs: SilverTrip | null) {
-  if (!obs) throw new NotFoundException('Silver Observation doesn\'t exist')
-  return obs
+  if (!obs) throw new NotFoundException("Silver Observation doesn't exist");
+  return obs;
 }
 
 @Injectable()
@@ -24,7 +28,7 @@ export class ObservationsService {
   constructor(
     @InjectModel(BronzeTrip.name) private bronzeModel: Model<BronzeTrip>,
     @InjectModel(SilverTrip.name) private silverModel: Model<SilverTrip>,
-  ) { }
+  ) {}
 
   // Bronze
 
@@ -89,28 +93,36 @@ export class ObservationsService {
   // Silver
 
   async createObservation(dto: CreateObservationDto): Promise<SilverTrip> {
-    return await this.silverModel.create(dto)
+    return await this.silverModel.create(dto);
   }
 
   async findObservationById(id: string): Promise<SilverTrip> {
-    return findOrThrow(await this.silverModel.findById(id).exec())
+    return findOrThrow(await this.silverModel.findById(id).exec());
   }
 
-  async findAllObservations(dto: ObservationsPageOptionsDto): Promise<PageDto<SilverTrip>> {
+  async findAllObservations(
+    dto: ObservationsPageOptionsDto,
+  ): Promise<PageDto<SilverTrip>> {
     if (dto.startDate && dto.endDate && dto.startDate > dto.endDate) {
       throw new BadRequestException('startDate must be on or before endDate');
     }
 
-    const allSilverObservations = await this.silverModel.find().exec()
-    return paginate(allSilverObservations, dto)
+    const allSilverObservations = await this.silverModel.find().exec();
+    return paginate(allSilverObservations, dto);
   }
 
-  async updateObservation(id: string, dto: UpdateObservationDto): Promise<SilverTrip> {
-    return findOrThrow(await this.silverModel.findByIdAndUpdate(id, dto, { returnDocument: 'after' }))
+  async updateObservation(
+    id: string,
+    dto: UpdateObservationDto,
+  ): Promise<SilverTrip> {
+    return findOrThrow(
+      await this.silverModel.findByIdAndUpdate(id, dto, {
+        returnDocument: 'after',
+      }),
+    );
   }
 
   async removeObservation(id: string): Promise<SilverTrip> {
-    return findOrThrow(await this.silverModel.findByIdAndDelete(id).exec())
+    return findOrThrow(await this.silverModel.findByIdAndDelete(id).exec());
   }
-
 }

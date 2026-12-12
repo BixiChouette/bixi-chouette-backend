@@ -10,7 +10,11 @@ export class PipelineRun {
   @Prop({ type: String, enum: ['scheduled', 'manual'], required: true })
   trigger!: PipelineTrigger;
 
-  @Prop({ type: String, enum: ['running', 'success', 'failed'], required: true })
+  @Prop({
+    type: String,
+    enum: ['running', 'success', 'failed'],
+    required: true,
+  })
   status!: string;
 
   @Prop({ type: Date, required: true })

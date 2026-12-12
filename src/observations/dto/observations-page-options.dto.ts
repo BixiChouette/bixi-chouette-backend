@@ -52,7 +52,11 @@ export class ObservationsPageOptionsDto extends PageOptionsDto {
   @IsOptional()
   readonly endDate?: string;
 
-  @ApiPropertyOptional({ minimum: 0, example: 840, description: 'Trip duration in seconds' })
+  @ApiPropertyOptional({
+    minimum: 0,
+    example: 840,
+    description: 'Trip duration in seconds',
+  })
   @IsInt()
   @IsOptional()
   @Min(0)

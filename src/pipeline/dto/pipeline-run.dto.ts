@@ -10,7 +10,10 @@ export class PipelineRunDto {
   @ApiProperty({ format: 'date-time', example: '2026-12-11T12:34:56.996Z' })
   startedAt!: Date;
 
-  @ApiPropertyOptional({ format: 'date-time', example: '2026-12-11T12:35:20.996Z' })
+  @ApiPropertyOptional({
+    format: 'date-time',
+    example: '2026-12-11T12:35:20.996Z',
+  })
   finishedAt?: Date;
 
   @ApiPropertyOptional({ minimum: 0, example: 24000 })
