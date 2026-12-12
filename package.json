@@ -21,7 +21,6 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "export:openapi": "ts-node -r tsconfig-paths/register scripts/export-openapi.ts",
     "test:all": "jest --config ./test/jest-e2e.json && jest --coverage"
   },
   "dependencies": {
@@ -58,8 +57,8 @@
     "@types/jest": "^30.0.0",
     "@types/node": "^24.0.0",
     "@types/passport-jwt": "^4.0.2",
-    "artillery": "^2.0.34",
     "@types/supertest": "^7.2.1",
+    "artillery": "^2.0.34",
     "dotenv": "^18.0.10",
     "eslint": "^9.18.0",
     "eslint-config-prettier": "^10.0.1",
@@ -102,8 +101,7 @@
     },
     "testEnvironment": "node",
     "moduleNameMapper": {
-      "^src/(.*)$": "<rootDir>/../src/$1",
-      "^(\\.{1,2}/.*)\\.js$": "$1"
+      "^@nestjs/mapped-types$": "<rootDir>/../test/mapped-types.stub.ts"
     },
     "transformIgnorePatterns": [
       "/node_modules/(?!(@nestjs/mongoose|@nestjs/config|@nestjs/passport|@nestjs/jwt|@nestjs/schedule)/)"
@@ -111,6 +109,10 @@
   },
   "allowScripts": {
     "@scarf/scarf@1.4.0": true,
-    "@parcel/watcher@2.6.0": true
+    "@parcel/watcher@2.6.0": true,
+    "@playwright/browser-chromium@1.62.1": true,
+    "mongodb-memory-server@11.5.0": true,
+    "protobufjs@7.6.6": true,
+    "unix-dgram@2.0.7": true
   }
 }
