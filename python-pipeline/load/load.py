@@ -3,7 +3,7 @@ import json
 import hashlib
 from datetime import datetime, timezone
 from dotenv import load_dotenv
-from pymongo import MongoClient
+from pymongo import MongoClient, ReplaceOne
 from pymongo.errors import BulkWriteError
 import pandas as pd
 
@@ -29,7 +29,7 @@ def charger_bronze(df: pd.DataFrame, source_file: str):
         return {"read": 0, "inserted": 0, "duplicates": 0}
 
     col = get_collection("bronze_trips")
-    col.create_index("observation_hash", unique=True)
+    col.create_index("processed_at")
 
     maintenant = datetime.now(timezone.utc)
     docs = [
@@ -42,36 +42,54 @@ def charger_bronze(df: pd.DataFrame, source_file: str):
         for ligne in df.to_dict("records")
     ]
 
-    try:
-        col.insert_many(docs, ordered=False)
-        doublons = 0
-    except BulkWriteError as e:
-        erreurs = e.details["writeErrors"] 
-        if any(err["code"] != 11000 for err in erreurs):  # Filter out duplicate key errors (code 11000); re-raise anything else
-            raise
-        doublons = len(erreurs)
+    BATCH_SIZE = 5000
+    inseres = 0
+    doublons = 0
 
-    inseres = len(docs) - doublons
+    for i in range(0, len(docs), BATCH_SIZE):
+        batch = docs[i:i + BATCH_SIZE]
+
+        try:
+            resultat = col.insert_many(batch, ordered=False)
+            inseres += len(resultat.inserted_ids)
+        except BulkWriteError as e:
+            erreurs = e.details["writeErrors"]
+            if any(err["code"] != 11000 for err in erreurs):  # Filter out duplicate key errors (code 11000); re-raise anything else
+                raise
+            doublons = len(erreurs)
+
+    print(f"Bronze : {min(i + BATCH_SIZE, len(docs))}/{len(docs)} traités")
     print(f"Bronze : {inseres} insérés, {doublons} doublons ignorés ({source_file}).")
     return {"read": len(docs), "inserted": inseres, "duplicates": doublons}
 
-def charger_silver(df, taille_lot=5000):
+# https://pymongo.readthedocs.io/en/stable/api/pymongo/operations.html#pymongo.operations.ReplaceOne
+def charger_silver(df: pd.DataFrame):
     if df.empty:
-        return
+        return {"inserted": 0, "updated": 0}
 
-    records = df.to_dict("records")
     col = get_collection("silver_trips")
+    col.create_index("observation_hash", unique=True)
 
-    # Rafraîchissement complet : on vide la collection avant de réinsérer,
-    # sinon chaque exécution du pipeline dupliquerait tous les trajets
-    supprimes = col.delete_many({}).deleted_count
-    print(f"{supprimes} anciens trajets supprimés de silver_trips.")
+    ops = [
+        ReplaceOne({"observation_hash": r["observation_hash"]}, r, upsert=True)
+        for r in df.to_dict("records")
+    ]
+    res = col.bulk_write(ops, ordered=False)
 
-    # Insertion par paquets de 5 000
-    for i in range(0, len(records), taille_lot):
-        col.insert_many(records[i:i + taille_lot], ordered=False)
+    stats = {"inserted": res.upserted_count, "updated": res.modified_count}
+    print(f"Silver : {stats['inserted']} ajoutés, {stats['updated']} mis à jour.")
+    return stats
 
-    print(f"{len(df)} trajets insérés dans silver_trips.")
+def marquer_traites(hashes, taille_lot=10000):
+    """Marque des lignes bronze comme traitées (à appeler après l'écriture dans silver)."""
+    col = get_collection("bronze_trips")
+    maintenant = datetime.now(timezone.utc)
+    hashes = list(hashes)
+    for i in range(0, len(hashes), taille_lot):
+        col.update_many(
+            {"observation_hash": {"$in": hashes[i:i + taille_lot]}},
+            {"$set": {"processed_at": maintenant}},
+        )
 
 def charger_gold(stats):
     if stats:
