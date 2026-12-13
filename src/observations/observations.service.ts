@@ -49,6 +49,7 @@ export class ObservationsService {
     return findOrThrow(
       await this.silverModel.findByIdAndUpdate(id, dto, {
         returnDocument: 'after',
+        runValidators: true,
       }),
     );
   }
