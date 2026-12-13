@@ -1,7 +1,11 @@
 import os
+import json
+import hashlib
 from datetime import datetime, timezone
 from dotenv import load_dotenv
 from pymongo import MongoClient
+from pymongo.errors import BulkWriteError
+import pandas as pd
 
 load_dotenv()
 
@@ -11,6 +15,45 @@ def get_collection(nom):
     client = MongoClient(uri)
     db = client.get_default_database(default="bixi_chouette")
     return db[nom]
+
+def calculer_hash(ligne: dict) -> str:
+    brut = json.dumps(ligne, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.md5(brut.encode("utf-8")).hexdigest()
+
+# Sources
+# https://www.tutorialspoint.com/article/insert-in-mongodb-without-duplicates
+# https://share.google/aimode/3MkChbeyxT51urxI8
+def charger_bronze(df: pd.DataFrame, source_file: str):
+    """Ajoute les trajets à bronze_trips"""
+    if df.empty:
+        return {"read": 0, "inserted": 0, "duplicates": 0}
+
+    col = get_collection("bronze_trips")
+    col.create_index("observation_hash", unique=True)
+
+    maintenant = datetime.now(timezone.utc)
+    docs = [
+        {
+            "rawData": ligne,
+            "observation_hash": calculer_hash(ligne),
+            "source_file": source_file,
+            "imported_at": maintenant,
+        }
+        for ligne in df.to_dict("records")
+    ]
+
+    try:
+        col.insert_many(docs, ordered=False)
+        doublons = 0
+    except BulkWriteError as e:
+        erreurs = e.details["writeErrors"] 
+        if any(err["code"] != 11000 for err in erreurs):  # Filter out duplicate key errors (code 11000); re-raise anything else
+            raise
+        doublons = len(erreurs)
+
+    inseres = len(docs) - doublons
+    print(f"Bronze : {inseres} insérés, {doublons} doublons ignorés ({source_file}).")
+    return {"read": len(docs), "inserted": inseres, "duplicates": doublons}
 
 def charger_silver(df, taille_lot=5000):
     if df.empty:
