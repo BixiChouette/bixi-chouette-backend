@@ -1,4 +1,9 @@
-import { CanActivate, ExecutionContext, mixin, UnauthorizedException } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  mixin,
+  UnauthorizedException,
+} from '@nestjs/common';
 
 // Source - https://stackoverflow.com/a/62046792
 
@@ -12,7 +17,9 @@ export const RolesGuard = (role: 'admin' | 'user') => {
 
       // Makes sure the user is properly attached to the request
       if (!user) {
-        throw new UnauthorizedException('No user attached to request! Make sure to put JwtAuthGuard before it')
+        throw new UnauthorizedException(
+          'No user attached to request! Make sure to put JwtAuthGuard before it',
+        );
       }
 
       // If user then either user and admin can access
@@ -25,5 +32,5 @@ export const RolesGuard = (role: 'admin' | 'user') => {
     }
   }
 
-  return mixin(RolesGuardMixin)
-}
+  return mixin(RolesGuardMixin);
+};

@@ -31,7 +31,9 @@ export class AnalyticsController {
   }
 
   // GET /api/v1/analytics/charts : renvoie les graphiques Q1 a Q4 pour Chart.js
-  @ApiOperation({ summary: 'Données formattées pour graphiques du dashboard user' })
+  @ApiOperation({
+    summary: 'Données formattées pour graphiques du dashboard user',
+  })
   @ApiResponse({ status: 200, description: 'Graphiques récupérés' })
   @ApiResponse({ status: 400, type: ErrorResponseDto })
   @ApiResponse({ status: 401, type: ErrorResponseDto })

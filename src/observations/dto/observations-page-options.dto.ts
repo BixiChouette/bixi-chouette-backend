@@ -7,7 +7,7 @@ import {
   IsString,
   Min,
 } from 'class-validator';
-import { PageOptionsDto } from '../../common/pagination/dto/page-options.dto.js';
+import { PageOptionsDto } from 'src/common/pagination/dto/page-options.dto';
 
 export class ObservationsPageOptionsDto extends PageOptionsDto {
   @ApiPropertyOptional({ example: 'Métro Mont-Royal (Rivard)' })
@@ -52,7 +52,11 @@ export class ObservationsPageOptionsDto extends PageOptionsDto {
   @IsOptional()
   readonly endDate?: string;
 
-  @ApiPropertyOptional({ minimum: 0, example: 840, description: 'Trip duration in seconds' })
+  @ApiPropertyOptional({
+    minimum: 0,
+    example: 840,
+    description: 'Trip duration in seconds',
+  })
   @IsInt()
   @IsOptional()
   @Min(0)

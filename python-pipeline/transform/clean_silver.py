@@ -1,6 +1,6 @@
 import pandas as pd
 
-def nettoyer_vers_silver(df):
+def nettoyer_vers_silver(df: pd.DataFrame):
     """Nettoie les données brutes et calcule la durée des trajets."""
     if df.empty:
         return pd.DataFrame()
@@ -19,6 +19,7 @@ def nettoyer_vers_silver(df):
     df = df[(df["duration"] > 60) & (df["duration"] < 86400)]
 
     return pd.DataFrame({
+        "observation_hash": df["observation_hash"],
         "start_station": df["STARTSTATIONNAME"],
         "start_arrondissement": df.get("STARTSTATIONARRONDISSEMENT", "Non spécifié"),
         "end_station": df["ENDSTATIONNAME"],
