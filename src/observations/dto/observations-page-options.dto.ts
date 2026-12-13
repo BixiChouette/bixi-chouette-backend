@@ -7,7 +7,7 @@ import {
   IsString,
   Min,
 } from 'class-validator';
-import { PageOptionsDto } from '../../common/pagination/dto/page-options.dto.js';
+import { PageOptionsDto } from 'src/common/pagination/dto/page-options.dto';
 
 export class ObservationsPageOptionsDto extends PageOptionsDto {
   @ApiPropertyOptional({ example: 'Métro Mont-Royal (Rivard)' })

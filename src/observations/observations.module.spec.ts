@@ -7,6 +7,7 @@ import { BronzeTrip } from '../schemas/bronze-trip.schema';
 import { ObservationsController } from './observations.controller';
 import { ObservationsModule } from './observations.module';
 import { ObservationsService } from './observations.service';
+import { SilverTrip } from 'src/schemas/silver-trip.schema';
 
 @Injectable()
 class ConsumerService {
@@ -57,13 +58,13 @@ describe('ObservationsModule', () => {
     expect(model.collection.name).toBe('bronze_trips');
   });
 
-  it('injects the BronzeTrip model into ObservationsService', () => {
+  it('injects the SilverTrip model into ObservationsService', () => {
     const service = moduleRef.get(ObservationsService);
-    const model = moduleRef.get<Model<BronzeTrip>>(
-      getModelToken(BronzeTrip.name),
+    const model = moduleRef.get<Model<SilverTrip>>(
+      getModelToken(SilverTrip.name),
     );
 
-    expect((service as any).bronzeModel).toBe(model);
+    expect((service as any).silverModel).toBe(model);
   });
 
   it('exports ObservationsService to modules that import ObservationsModule', async () => {
