@@ -1,5 +1,5 @@
 export class Payload {
-    sub!: string;
-    email!: string;
-    isAdmin!: boolean;
+  sub!: string;
+  email!: string;
+  isAdmin!: boolean;
 }

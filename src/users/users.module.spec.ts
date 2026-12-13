@@ -10,68 +10,65 @@ import { UsersService } from './users.service';
 
 @Injectable()
 class ConsumerService {
-    constructor(public readonly usersService: UsersService) { }
+  constructor(public readonly usersService: UsersService) {}
 }
 
 describe('UsersModule', () => {
-    let moduleRef: TestingModule;
+  let moduleRef: TestingModule;
 
-    beforeAll(async () => {
-        const uri = process.env.MONGODB_URI;
-        if (!uri) {
-            throw new Error('MONGODB_URI is not set');
-        }
+  beforeAll(async () => {
+    const uri = process.env.MONGODB_URI;
+    if (!uri) {
+      throw new Error('MONGODB_URI is not set');
+    }
 
-        moduleRef = await Test.createTestingModule({
-            imports: [
-                MongooseModule.forRoot(uri), 
-                UsersModule
-            ],
-            providers: [ConsumerService]
-        }).compile();
-    });
+    moduleRef = await Test.createTestingModule({
+      imports: [MongooseModule.forRoot(uri), UsersModule],
+      providers: [ConsumerService],
+    }).compile();
+  });
 
-    afterAll(async () => {
-        await moduleRef.close();
-    });
+  afterAll(async () => {
+    await moduleRef.close();
+  });
 
-    it('compiles and is defined', () => {
-        expect(moduleRef.get(UsersModule)).toBeDefined();
-    });
+  it('compiles and is defined', () => {
+    expect(moduleRef.get(UsersModule)).toBeDefined();
+  });
 
-    it('registers UsersController', () => {
-        expect(moduleRef.get(UsersController)).toBeInstanceOf(UsersController);
-    });
+  it('registers UsersController', () => {
+    expect(moduleRef.get(UsersController)).toBeInstanceOf(UsersController);
+  });
 
-    it('registers UsersService', () => {
-        expect(moduleRef.get(UsersService)).toBeInstanceOf(UsersService);
-    });
+  it('registers UsersService', () => {
+    expect(moduleRef.get(UsersService)).toBeInstanceOf(UsersService);
+  });
 
-    it('registers the User model through forFeature', () => {
-        const model = moduleRef.get<Model<User>>(getModelToken(User.name));
+  it('registers the User model through forFeature', () => {
+    const model = moduleRef.get<Model<User>>(getModelToken(User.name));
 
-        expect(model).toBeDefined();
-        expect(model.collection.name).toBe('users');
-    });
+    expect(model).toBeDefined();
+    expect(model.collection.name).toBe('users');
+  });
 
-    it('wires the same UsersService instance into the controller', () => {
-        const controller = moduleRef.get(UsersController);
-        const service = moduleRef.get(UsersService);
+  it('wires the same UsersService instance into the controller', () => {
+    const controller = moduleRef.get(UsersController);
+    const service = moduleRef.get(UsersService);
 
-        expect((controller as any).usersService).toBe(service);
-    });
+    expect((controller as any).usersService).toBe(service);
+  });
 
-    it('exports UsersService to modules that import UsersModule', async () => {
-        const uri = process.env.MONGODB_URI as string;
+  it('exports UsersService to modules that import UsersModule', async () => {
+    const uri = process.env.MONGODB_URI as string;
 
-        const consumerRef = await Test.createTestingModule({
-            imports: [MongooseModule.forRoot(uri), UsersModule],
-            providers: [ConsumerService],
-        }).compile();
+    const consumerRef = await Test.createTestingModule({
+      imports: [MongooseModule.forRoot(uri), UsersModule],
+      providers: [ConsumerService],
+    }).compile();
 
-        const consumer = moduleRef.get(ConsumerService);
-        expect(consumer.usersService).toBeInstanceOf(UsersService);
+    const consumer = moduleRef.get(ConsumerService);
+    expect(consumer.usersService).toBeInstanceOf(UsersService);
 
-        await consumerRef.close();
-    });
+    await consumerRef.close();
+  });
 });

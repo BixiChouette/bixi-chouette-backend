@@ -1,31 +1,59 @@
-import { IsDate, IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator";
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IsDate,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Min,
+} from 'class-validator';
 
 export class CreateObservationDto {
-    @IsString()
-    @IsNotEmpty()
-    start_station!: string;
+  @ApiProperty({ example: 'Métro Mont-Royal (Rivard)' })
+  @IsString()
+  @IsNotEmpty()
+  start_station!: string;
 
-    @IsString()
-    @IsOptional()
-    start_arrondissement?: string;
+  @ApiPropertyOptional({ example: 'Le Plateau-Mont-Royal' })
+  @IsString()
+  @IsOptional()
+  start_arrondissement?: string;
 
-    @IsString()
-    @IsNotEmpty()
-    end_station!: string;
+  @ApiProperty({ example: 'Parc La Fontaine' })
+  @IsString()
+  @IsNotEmpty()
+  end_station!: string;
 
-    @IsString()
-    @IsOptional()
-    end_arrondissement?: string;
+  @ApiPropertyOptional({ example: 'Le Plateau-Mont-Royal' })
+  @IsString()
+  @IsOptional()
+  end_arrondissement?: string;
 
-    @IsDate()
-    @IsNotEmpty()
-    start_time!: Date;
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    example: '2025-05-15T08:15:00.000Z',
+  })
+  @IsDate()
+  @IsNotEmpty()
+  start_time!: Date;
 
-    @IsDate()
-    @IsNotEmpty()
-    end_time!: Date;
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    example: '2025-05-15T08:29:00.000Z',
+  })
+  @IsDate()
+  @IsNotEmpty()
+  end_time!: Date;
 
-    @IsNumber()
-    @IsNotEmpty()
-    duration!: number;
+  @ApiProperty({
+    minimum: 0,
+    example: 840,
+    description: 'Trip duration in seconds',
+  })
+  @IsNumber()
+  @IsNotEmpty()
+  @Min(0)
+  duration!: number;
 }
