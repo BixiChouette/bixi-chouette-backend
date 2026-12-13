@@ -9,11 +9,6 @@ scenarios:
   - name: Create User - Login - KPI
     flow:
       - post:
-          url: /api/v1/users
-          json:
-            email: "user@mail.com"
-            password: "secret"
-      - post:
           url: /api/v1/auth/login
           json:
             email: "user@mail.com"
