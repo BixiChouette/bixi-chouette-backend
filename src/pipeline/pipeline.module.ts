@@ -6,10 +6,12 @@ import { PipelineController } from './pipeline.controller';
 
 @Module({
   imports: [
-    MongooseModule.forFeature([{ name: PipelineRun.name, schema: PipelineRunSchema }]),
+    MongooseModule.forFeature([
+      { name: PipelineRun.name, schema: PipelineRunSchema },
+    ]),
   ],
   controllers: [PipelineController],
   providers: [PipelineService],
   exports: [PipelineService],
 })
-export class PipelineModule { }
+export class PipelineModule {}

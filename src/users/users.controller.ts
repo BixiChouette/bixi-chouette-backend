@@ -16,9 +16,9 @@ import { ErrorResponseDto } from '../common/dto/error-response.dto';
 @ApiTags('Users')
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) { }
+  constructor(private readonly usersService: UsersService) {}
 
-  @ApiOperation({ summary: 'Création d\'un utilisateur' })
+  @ApiOperation({ summary: "Création d'un utilisateur" })
   @ApiBody({
     type: CreateUserDto,
     examples: {
@@ -40,9 +40,9 @@ export class UsersController {
   createUser(@Body() dto: CreateUserDto) {
     return this.usersService.createUser(dto);
   }
-  
+
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Récupération d\'un utilisateur par son email' })
+  @ApiOperation({ summary: "Récupération d'un utilisateur par son email" })
   @ApiResponse({ status: 200, description: 'Utilisateur récupéré' })
   @ApiResponse({ status: 400, type: ErrorResponseDto })
   @ApiResponse({ status: 401, type: ErrorResponseDto })

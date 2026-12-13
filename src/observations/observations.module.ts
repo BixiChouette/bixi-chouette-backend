@@ -24,4 +24,4 @@ import { ObservationsService } from './observations.service';
   exports: [ObservationsService],
   controllers: [ObservationsController],
 })
-export class ObservationsModule { }
+export class ObservationsModule {}
