@@ -11,7 +11,7 @@ scenarios:
       - post:
           url: /api/v1/auth/login
           json:
-            email: "user@mail.com"
+            email: "users@mail.com"
             password: "secret"
           capture:
             - json: "$.access_token"
