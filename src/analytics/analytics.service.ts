@@ -85,6 +85,26 @@ export class AnalyticsService {
     return dateMax;
   }
 
+  // Retourne la derniere MAJ Gold meme si le filtre par date ne retourne aucun document
+  private async lireDerniereMaj(
+    docs: GoldStat[],
+    filter: AnalyticsFilterDto,
+  ): Promise<Date | null> {
+    const majDocs = this.trouverDerniereMaj(docs);
+    if (majDocs && !filter.startDate && !filter.endDate) {
+      return majDocs;
+    }
+
+    const docsAvecDate = await this.goldModel
+      .find({ updated_at: { $exists: true, $ne: null } })
+      .exec();
+    const majGlobale = this.trouverDerniereMaj(docsAvecDate);
+
+    if (!majDocs) return majGlobale;
+    if (!majGlobale) return majDocs;
+    return majDocs > majGlobale ? majDocs : majGlobale;
+  }
+
   // Transforme un objet { cle: valeur } en objet pret pour Chart.js (labels + datasets)
   private preparerGraphique(
     category: string,
@@ -174,7 +194,7 @@ export class AnalyticsService {
       totalTrajets,
       dureeMoyenneMinutes,
       topArrondissement,
-      updated_at: this.trouverDerniereMaj(docs),
+      updated_at: await this.lireDerniereMaj(docs, filter),
     };
   }
 
@@ -278,7 +298,7 @@ export class AnalyticsService {
       page,
       limit,
       totalPages,
-      updated_at: this.trouverDerniereMaj(docs),
+      updated_at: await this.lireDerniereMaj(docs, filter),
     };
   }
 }

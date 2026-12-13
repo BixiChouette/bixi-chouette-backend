@@ -112,4 +112,27 @@ describe('AnalyticsService', () => {
     expect(resultat.data[0].labels).toEqual(['Ville-Marie', 'Le Plateau']);
     expect(resultat.data[1].labels).toEqual(['8', '17']);
   });
+
+  // Test 4 : Verifie que updated_at reste retourne meme si le filtre par date ne trouve aucun doc
+  it('retourne updated_at global quand le filtre par date est vide', async () => {
+    const dateMaj = new Date('2026-12-13T15:00:00.000Z');
+
+    mockExec.mockResolvedValueOnce([]);
+    mockExec.mockResolvedValueOnce([
+      {
+        category: 'kpi_global',
+        period: 'all',
+        value: { total_trajets: 100 },
+        updated_at: dateMaj,
+      },
+    ]);
+
+    const resultat = await service.getKpi({
+      startDate: '2026-01-01',
+      endDate: '2026-01-31',
+    });
+
+    expect(resultat.totalTrajets).toBe(0);
+    expect(resultat.updated_at).toEqual(dateMaj);
+  });
 });
