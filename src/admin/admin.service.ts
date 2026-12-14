@@ -12,9 +12,10 @@ export interface AdminHealth {
   };
   bronzeObservations: number | null;
   pipeline: {
-    status: 'unavailable';
-    latestRun: null;
-    recentErrorLogs: null;
+    status: string;
+    latestRun: Date | null;
+    latestDurationMs: number | null;
+    recentErrorLogs: string[] | null;
   };
 }
 
@@ -35,6 +36,10 @@ export class AdminService {
     let databaseStatus: AdminHealth['database']['status'] = 'disconnected';
     let databaseLatencyMs: number | null = null;
     let bronzeObservations: number | null = null;
+    let pipelineStatus = 'unavailable';
+    let latestRun: Date | null = null;
+    let latestDurationMs: number | null = null;
+    let recentErrorLogs: string[] | null = null;
 
     if (
       this.connection.readyState === ConnectionStates.connected &&
@@ -58,6 +63,23 @@ export class AdminService {
         } catch {
           bronzeObservations = null;
         }
+
+        try {
+          const runs = await this.pipelineService.listRuns();
+          const latest = runs[0];
+          pipelineStatus = latest ? latest.status : 'idle';
+          latestRun = latest ? (latest.finishedAt ?? latest.startedAt) : null;
+          latestDurationMs = latest?.durationMs ?? null;
+          recentErrorLogs = runs
+            .filter((run) => run.status === 'failed' && Boolean(run.error))
+            .slice(0, 5)
+            .map((run) => run.error as string);
+        } catch {
+          pipelineStatus = 'unavailable';
+          latestRun = null;
+          latestDurationMs = null;
+          recentErrorLogs = null;
+        }
       }
     }
 
@@ -68,9 +90,10 @@ export class AdminService {
       },
       bronzeObservations,
       pipeline: {
-        status: 'unavailable',
-        latestRun: null,
-        recentErrorLogs: null,
+        status: pipelineStatus,
+        latestRun,
+        latestDurationMs,
+        recentErrorLogs,
       },
     };
   }

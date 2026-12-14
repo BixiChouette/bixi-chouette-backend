@@ -17,6 +17,7 @@ import { UpdateObservationDto } from './dto/update-observation.dto';
 import { ObservationsService } from './observations.service';
 import { JwtAuthGuard } from 'src/common/guards/jwt.guard';
 import { RolesGuard } from 'src/common/guards/roles.guard';
+import { ParseMongoIdPipe } from 'src/common/pipes/parse-mongo-id.pipe';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -69,7 +70,9 @@ export class ObservationsController {
   @ApiResponse({ status: 404, type: ErrorResponseDto })
   @ApiResponse({ status: 429, type: ErrorResponseDto })
   @Get(':id')
-  findObservationById(@Param('id') id: string): Promise<SilverTrip> {
+  findObservationById(
+    @Param('id', ParseMongoIdPipe) id: string,
+  ): Promise<SilverTrip> {
     return this.observationsService.findObservationById(id);
   }
 
@@ -95,7 +98,7 @@ export class ObservationsController {
   @UseGuards(RolesGuard('admin'))
   @Patch(':id')
   updateObservation(
-    @Param('id') id: string,
+    @Param('id', ParseMongoIdPipe) id: string,
     @Body() dto: UpdateObservationDto,
   ): Promise<SilverTrip> {
     return this.observationsService.updateObservation(id, dto);
@@ -110,7 +113,9 @@ export class ObservationsController {
   @ApiResponse({ status: 429, type: ErrorResponseDto })
   @UseGuards(RolesGuard('admin'))
   @Delete(':id')
-  removeObservation(@Param('id') id: string): Promise<SilverTrip> {
+  removeObservation(
+    @Param('id', ParseMongoIdPipe) id: string,
+  ): Promise<SilverTrip> {
     return this.observationsService.removeObservation(id);
   }
 }

@@ -26,6 +26,8 @@ async function bootstrap() {
       'http://localhost:4173', // vite preview
       'https://bixi-chouette-frontend.onrender.com', // prod
     ],
+    methods: ['GET', 'POST', 'PATCH', 'DELETE'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,
   });
 
