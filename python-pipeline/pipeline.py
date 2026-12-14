@@ -52,6 +52,15 @@ def executer_pipeline():
             df_bronze["observation_hash"].values
         )
 
+        print("DEBUG Bronze columns:", df_bronze.columns.tolist(), flush=True)
+        print("DEBUG Silver columns:", df_silver_nouveau.columns.tolist(), flush=True)
+
+        assert "observation_hash" in df_silver_nouveau.columns, (
+            "FATAL: observation_hash missing before charger_silver"
+        )
+
+        stats_silver = charger_silver(df_silver_nouveau)
+
         stats_silver = charger_silver(df_silver_nouveau)
 
         # Marquer Bronze comme traité uniquement après le chargement Silver.
