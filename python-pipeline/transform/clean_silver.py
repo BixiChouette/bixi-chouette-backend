@@ -23,7 +23,7 @@ def nettoyer_vers_silver(df):
     # Conserve les trajets réalistes (entre 1 minute et 24 heures)
     masque = (duree > 60) & (duree < 86400)
 
-    silver = pd.DataFrame({
+    colonnes = {
         "start_station": df["STARTSTATIONNAME"],
         "start_arrondissement": _colonne(df, "STARTSTATIONARRONDISSEMENT", "Non spécifié"),
         "end_station": df["ENDSTATIONNAME"],
@@ -31,6 +31,13 @@ def nettoyer_vers_silver(df):
         "start_time": debut,
         "end_time": fin,
         "duration": duree,
-    })
+    }
+
+    # L'empreinte suit chaque ligne à travers le nettoyage : les lignes supprimées
+    # emportent leur empreinte avec elles, les autres gardent la leur.
+    if "observation_hash" in df.columns:
+        colonnes["observation_hash"] = df["observation_hash"]
+
+    silver = pd.DataFrame(colonnes)
 
     return silver[masque]

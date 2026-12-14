@@ -1,4 +1,3 @@
-
 import json
 import os
 import sys
@@ -37,20 +36,9 @@ def executer_pipeline():
 
     if not df_bronze.empty:
 
+        # Le nettoyage supprime les trajets invalides et garde l'observation_hash
+        # de chaque ligne conservée : pas besoin de réassocier les empreintes ensuite.
         df_silver_nouveau = nettoyer_vers_silver(df_bronze)
-
-        # Conserver les observation_hash pour les upserts MongoDB.
-        # Cette association suppose que le nettoyage conserve
-        # le même nombre de lignes et leur ordre.
-        if len(df_silver_nouveau) != len(df_bronze):
-            raise ValueError(
-                "Le nettoyage a modifié le nombre de lignes. "
-                "Impossible de réassocier les observation_hash automatiquement."
-            )
-
-        df_silver_nouveau["observation_hash"] = (
-            df_bronze["observation_hash"].values
-        )
 
         print("DEBUG Bronze columns:", df_bronze.columns.tolist(), flush=True)
         print("DEBUG Silver columns:", df_silver_nouveau.columns.tolist(), flush=True)
@@ -61,13 +49,23 @@ def executer_pipeline():
 
         stats_silver = charger_silver(df_silver_nouveau)
 
-        stats_silver = charger_silver(df_silver_nouveau)
-
         # Marquer Bronze comme traité uniquement après le chargement Silver.
+        # Les lignes rejetées par le nettoyage sont marquées aussi : elles sont
+        # traitées (invalides), sinon elles seraient relues à chaque exécution.
         marquer_traites(df_bronze["observation_hash"])
 
     # 3. Silver -> Gold
-    df_silver = extraire_data(DataQuality.SILVER)
+    # Seules les colonnes utilisées par le calcul Gold sont lues.
+    df_silver = extraire_data(
+        DataQuality.SILVER,
+        projection={
+            "_id": 0,
+            "start_arrondissement": 1,
+            "end_station": 1,
+            "start_time": 1,
+            "duration": 1,
+        },
+    )
 
     if df_silver.empty:
         print("Aucune donnée dans Silver.", flush=True)
