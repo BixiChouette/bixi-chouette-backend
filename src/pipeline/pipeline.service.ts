@@ -66,6 +66,10 @@ export class PipelineService implements OnModuleInit {
 
   // Crée l'enregistrement et lance le pipeline en arrière-plan
   async start(trigger: PipelineTrigger): Promise<PipelineRunDocument> {
+    if (this.config.get('PIPELINE_ENABLED', 'true') === 'false') {
+      throw new ConflictException('Le pipeline est désactivé sur ce serveur');
+    }
+
     if (this.running) {
       throw new ConflictException("Le pipeline est déjà en cours d'exécution");
     }
