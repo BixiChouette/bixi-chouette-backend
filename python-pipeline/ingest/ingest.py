@@ -4,21 +4,12 @@ import pandas as pd
 from dotenv import load_dotenv
 from pathlib import Path
 
-import urllib.request
-
 load_dotenv()
 
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 def ingest_bronze(chemin=None) -> pd.DataFrame:
-    ip = urllib.request.urlopen(
-        "https://api.ipify.org",
-        timeout=15
-    ).read().decode().strip()
-
-    print("RENDER OUTBOUND IP:", ip)
-
     limit = os.getenv("OBSERVATION_LIMIT", None)
 
     if limit is not None:
