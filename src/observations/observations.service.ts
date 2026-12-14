@@ -7,7 +7,6 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { ObservationsPageOptionsDto } from '../observations/dto/observations-page-options.dto';
 import { PageDto } from '../common/pagination/dto/page.dto';
-import { paginate } from '../common/pagination/paginate';
 import { SilverTrip } from '../schemas/silver-trip.schema';
 import { CreateObservationDto } from './dto/create-observation.dto';
 import { UpdateObservationDto } from './dto/update-observation.dto';
@@ -38,8 +37,53 @@ export class ObservationsService {
       throw new BadRequestException('startDate must be on or before endDate');
     }
 
-    const allSilverObservations = await this.silverModel.find().exec();
-    return paginate(allSilverObservations, dto);
+    const { page, limit, startDate, endDate, ...champs } = dto;
+
+    // Valeurs de secours : limit(0) dans MongoDB veut dire "aucune limite"
+    const numero = page > 0 ? page : 1;
+    const taille = limit > 0 ? limit : 10;
+
+    // Filtres d'égalité exacte (les valeurs absentes ou vides sont ignorées, comme avant)
+    const filtre: Record<string, unknown> = {};
+    for (const [cle, valeur] of Object.entries(champs)) {
+      if (valeur !== undefined && valeur !== '') {
+        filtre[cle] = valeur;
+      }
+    }
+
+    // Plage de dates sur start_time : bornes incluses, en UTC
+    if (startDate || endDate) {
+      const plage: { $gte?: Date; $lte?: Date } = {};
+      if (startDate) plage.$gte = new Date(`${startDate}T00:00:00.000Z`);
+      if (endDate) plage.$lte = new Date(`${endDate}T23:59:59.999Z`);
+      filtre.start_time = plage;
+    }
+
+    // Le filtre, le tri et la pagination se font dans MongoDB :
+    // seule la page demandée est chargée en mémoire, pas toute la collection.
+    const [data, totalItems] = await Promise.all([
+      this.silverModel
+        .find(filtre)
+        .sort({ _id: 1 })
+        .skip((numero - 1) * taille)
+        .limit(taille)
+        .lean()
+        .exec(),
+      this.silverModel.countDocuments(filtre).exec(),
+    ]);
+
+    const totalPages = Math.ceil(totalItems / taille);
+
+    return {
+      data: data as unknown as SilverTrip[],
+      pagination: {
+        page: numero,
+        limit: taille,
+        totalItems,
+        totalPages,
+        hasNextPage: numero < totalPages,
+      },
+    };
   }
 
   async updateObservation(
