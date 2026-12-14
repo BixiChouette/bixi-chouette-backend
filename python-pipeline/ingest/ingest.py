@@ -18,10 +18,13 @@ def ingest_bronze(chemin=None) -> pd.DataFrame:
     if chemin:
         source = chemin
     else:
-        source = os.getenv(
-            "BIXI_CSV_URL",
-            str(BASE_DIR / "data" / "bixi.csv")
-        )
+        source = os.getenv("BIXI_CSV_URL")
+
+        if not source:
+            raise ValueError(
+                "BIXI_CSV_URL is not configured. "
+                "Please provide your Azure Blob SAS URL."
+            )
 
     return pd.read_csv(
         source,
