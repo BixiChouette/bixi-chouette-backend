@@ -66,6 +66,10 @@ export class PipelineService implements OnModuleInit {
 
   // Crée l'enregistrement et lance le pipeline en arrière-plan
   async start(trigger: PipelineTrigger): Promise<PipelineRunDocument> {
+    if (this.config.get('PIPELINE_ENABLED', 'true') === 'false') {
+      throw new ConflictException('Le pipeline est désactivé sur ce serveur');
+    }
+
     if (this.running) {
       throw new ConflictException("Le pipeline est déjà en cours d'exécution");
     }
@@ -146,13 +150,27 @@ export class PipelineService implements OnModuleInit {
     const timeoutMs = Number(this.config.get('PIPELINE_TIMEOUT_MS', 900000));
 
     return new Promise((resolve, reject) => {
-      const child = spawn(pythonBin, ['pipeline.py'], { cwd: scriptDir });
-      // ... reste du code inchangé
+      // -u : sortie Python non bufferisée, sinon rien n'apparaît dans les logs avant la fin
+      const child = spawn(pythonBin, ['-u', 'pipeline.py'], {
+        cwd: scriptDir,
+      });
 
       let stdout = '';
       let stderr = '';
-      child.stdout.on('data', (d) => (stdout += d));
-      child.stderr.on('data', (d) => (stderr += d));
+
+      // La sortie du script est aussi relayée dans les logs (visible dans Render)
+      const relayer = (niveau: 'log' | 'warn', data: Buffer) => {
+        const texte = data.toString().trimEnd();
+        if (texte) this.logger[niveau](texte);
+      };
+      child.stdout.on('data', (d: Buffer) => {
+        stdout += d.toString();
+        relayer('log', d);
+      });
+      child.stderr.on('data', (d: Buffer) => {
+        stderr += d.toString();
+        relayer('warn', d);
+      });
 
       // Si le script ne se termine pas à temps, on l'arrête
       let delaiDepasse = false;
@@ -171,7 +189,7 @@ export class PipelineService implements OnModuleInit {
         );
       });
 
-      child.on('close', (code) => {
+      child.on('close', (code, signal) => {
         clearTimeout(minuterie);
         if (delaiDepasse) {
           return reject(
@@ -179,10 +197,12 @@ export class PipelineService implements OnModuleInit {
           );
         }
         if (code !== 0) {
+          // signal non nul (ex. SIGKILL) : le processus a été tué de l'extérieur, souvent par manque de mémoire
+          const cause = signal ? `code ${code}, signal ${signal}` : `code ${code}`;
           // La fin de stderr contient la trace d'erreur Python
           return reject(
             new Error(
-              `Le script Python a échoué (code ${code}) : ${stderr.slice(-2000)}`,
+              `Le script Python a échoué (${cause}) : ${stderr.slice(-2000)}`,
             ),
           );
         }

@@ -24,7 +24,7 @@ async function bootstrap() {
       'http://localhost:3000', // test
       'http://localhost:5173', // vite dev
       'http://localhost:4173', // vite preview
-      'https://bixi-chouette-frontend.onrender.com/', // prod
+      'https://bixi-chouette-frontend.onrender.com', // prod
     ],
     methods: ['GET', 'POST', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
