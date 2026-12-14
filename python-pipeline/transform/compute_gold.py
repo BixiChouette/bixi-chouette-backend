@@ -54,10 +54,10 @@ def calculer_gold(df):
     # D'abord les statistiques globales ("all")
     stats = calculer_bloc_gold(df, "all")
 
-    # Ensuite on découpe par mois (ex: "2025-05") pour filtrer par date dans l'API
-    df_temp = df.copy()
-    df_temp["mois_cle"] = df_temp["start_time"].dt.strftime("%Y-%m")
-    for mois, df_mois in df_temp.groupby("mois_cle"):
+    # Ensuite on découpe par mois (ex: "2025-05") pour filtrer par date dans l'API.
+    # On groupe avec une clé calculée à part : pas besoin de copier tout le tableau.
+    mois_cle = df["start_time"].dt.strftime("%Y-%m")
+    for mois, df_mois in df.groupby(mois_cle):
         stats.extend(calculer_bloc_gold(df_mois, str(mois)))
 
     return stats
