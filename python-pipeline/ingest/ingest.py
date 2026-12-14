@@ -1,17 +1,30 @@
 
 import os
-import urllib.request
-import urllib.error
+import pandas as pd
+from dotenv import load_dotenv
+from pathlib import Path
 
-url = os.getenv("BIXI_CSV_URL")
+load_dotenv()
 
-try:
-    response = urllib.request.urlopen(url, timeout=30)
-    print("SUCCESS:", response.status)
-    print("Content-Type:", response.headers.get("Content-Type"))
-    print("First bytes:", response.read(100))
+BASE_DIR = Path(__file__).resolve().parents[2]
 
-except urllib.error.HTTPError as e:
-    print("HTTP STATUS:", e.code)
-    print("AZURE ERROR CODE:", e.headers.get("x-ms-error-code"))
-    print("AZURE MESSAGE:", e.read().decode("utf-8", errors="replace"))
+def ingest_bronze(chemin=None) -> pd.DataFrame:
+    limit = os.getenv("OBSERVATION_LIMIT", None)
+
+    if limit is not None:
+        limit = int(limit)
+
+    if chemin:
+        source = chemin
+    else:
+        source = os.getenv(
+            "BIXI_CSV_URL",
+            str(BASE_DIR / "data" / "bixi.csv")
+        )
+
+    return pd.read_csv(
+        source,
+        dtype=str,
+        keep_default_na=False,
+        nrows=limit
+    )
