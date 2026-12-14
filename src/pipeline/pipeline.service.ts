@@ -146,13 +146,13 @@ export class PipelineService implements OnModuleInit {
     const timeoutMs = Number(this.config.get('PIPELINE_TIMEOUT_MS', 900000));
 
     return new Promise((resolve, reject) => {
-      const child = spawn(pythonBin, ['pipeline.py'], { cwd: scriptDir });
+      const child = spawn(pythonBin, ['-u', 'pipeline.py'], { cwd: scriptDir });
       // ... reste du code inchangé
 
       let stdout = '';
       let stderr = '';
-      child.stdout.on('data', (d) => (stdout += d));
-      child.stderr.on('data', (d) => (stderr += d));
+      child.stdout.on('data', (d) => {(stdout += d); this.logger.log(String(d).trimEnd());});
+      child.stderr.on('data', (d) => {(stderr += d); this.logger.warn(String(d).trimEnd());});
 
       // Si le script ne se termine pas à temps, on l'arrête
       let delaiDepasse = false;
@@ -171,7 +171,7 @@ export class PipelineService implements OnModuleInit {
         );
       });
 
-      child.on('close', (code) => {
+      child.on('close', (code, signal) => {
         clearTimeout(minuterie);
         if (delaiDepasse) {
           return reject(
@@ -182,7 +182,7 @@ export class PipelineService implements OnModuleInit {
           // La fin de stderr contient la trace d'erreur Python
           return reject(
             new Error(
-              `Le script Python a échoué (code ${code}) : ${stderr.slice(-2000)}`,
+              `Le script Python a échoué (code ${code}${signal ? `, signal ${signal}` : ''}) : ${stderr.slice(-2000)}`,
             ),
           );
         }
