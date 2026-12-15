@@ -58,7 +58,7 @@ export class AdminService {
       if (databaseStatus === 'connected') {
         try {
           bronzeObservations = await this.bronzeTripModel
-            .countDocuments()
+            .estimatedDocumentCount()
             .exec();
         } catch {
           bronzeObservations = null;

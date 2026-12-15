@@ -11,7 +11,7 @@ describe('AdminService', () => {
 
   let mockPing: jest.Mock;
   let mockCountExec: jest.Mock;
-  let mockCountDocuments: jest.Mock;
+  let mockEstimatedDocumentCount: jest.Mock;
   let mockConnection: {
     readyState: number;
     db: { admin: jest.Mock } | null;
@@ -22,7 +22,9 @@ describe('AdminService', () => {
   beforeEach(async () => {
     mockPing = jest.fn().mockResolvedValue({ ok: 1 });
     mockCountExec = jest.fn().mockResolvedValue(0);
-    mockCountDocuments = jest.fn().mockReturnValue({ exec: mockCountExec });
+    mockEstimatedDocumentCount = jest
+      .fn()
+      .mockReturnValue({ exec: mockCountExec });
 
     mockConnection = {
       readyState: 1,
@@ -43,7 +45,7 @@ describe('AdminService', () => {
         },
         {
           provide: getModelToken(BronzeTrip.name),
-          useValue: { countDocuments: mockCountDocuments },
+          useValue: { estimatedDocumentCount: mockEstimatedDocumentCount },
         },
         {
           provide: PipelineService,
@@ -96,7 +98,7 @@ describe('AdminService', () => {
     const resultat = await service.getHealth();
 
     expect(mockPing).toHaveBeenCalledTimes(1);
-    expect(mockCountDocuments).toHaveBeenCalledTimes(1);
+    expect(mockEstimatedDocumentCount).toHaveBeenCalledTimes(1);
     expect(mockPipelineListRuns).toHaveBeenCalledTimes(1);
     expect(resultat.database.status).toBe('connected');
     expect(typeof resultat.database.latencyMs).toBe('number');
@@ -111,13 +113,13 @@ describe('AdminService', () => {
   });
 
   // Test 3 : Verifie que getHealth renvoie "disconnected" si la connexion n'est pas prete (readyState !== 1)
-  it('retourne disconnected sans appeler ping ni countDocuments si readyState n est pas 1', async () => {
+  it('retourne disconnected sans appeler ping ni estimatedDocumentCount si readyState n est pas 1', async () => {
     mockConnection.readyState = 0;
 
     const resultat = await service.getHealth();
 
     expect(mockPing).not.toHaveBeenCalled();
-    expect(mockCountDocuments).not.toHaveBeenCalled();
+    expect(mockEstimatedDocumentCount).not.toHaveBeenCalled();
     expect(mockPipelineListRuns).not.toHaveBeenCalled();
     expect(resultat).toEqual({
       database: {
@@ -141,14 +143,14 @@ describe('AdminService', () => {
     const resultat = await service.getHealth();
 
     expect(mockPing).toHaveBeenCalledTimes(1);
-    expect(mockCountDocuments).not.toHaveBeenCalled();
+    expect(mockEstimatedDocumentCount).not.toHaveBeenCalled();
     expect(resultat.database.status).toBe('disconnected');
     expect(typeof resultat.database.latencyMs).toBe('number');
     expect(resultat.bronzeObservations).toBeNull();
   });
 
-  // Test 5 : Verifie que bronzeObservations vaut null si countDocuments echoue alors que le ping a reussi
-  it('retourne bronzeObservations null si countDocuments echoue apres un ping reussi', async () => {
+  // Test 5 : Verifie que bronzeObservations vaut null si estimatedDocumentCount echoue alors que le ping a reussi
+  it('retourne bronzeObservations null si estimatedDocumentCount echoue apres un ping reussi', async () => {
     mockCountExec.mockRejectedValueOnce(new Error('collection read error'));
 
     const resultat = await service.getHealth();
