@@ -58,25 +58,39 @@ def charger_bronze(df: pd.DataFrame, source_file: str):
                 raise
             doublons = len(erreurs)
 
+    col.database.client.close()
     print(f"Bronze : {min(i + BATCH_SIZE, len(docs))}/{len(docs)} traités")
     print(f"Bronze : {inseres} insérés, {doublons} doublons ignorés ({source_file}).")
     return {"read": len(docs), "inserted": inseres, "duplicates": doublons}
 
 # https://pymongo.readthedocs.io/en/stable/api/pymongo/operations.html#pymongo.operations.ReplaceOne
-def charger_silver(df: pd.DataFrame):
+def charger_silver(df: pd.DataFrame, taille_lot=5000):
     if df.empty:
         return {"inserted": 0, "updated": 0}
 
     col = get_collection("silver_trips")
-    col.create_index("observation_hash", unique=True)
+    # Index unique partiel : n'echoue pas si d'anciens trajets n'ont pas observation_hash
+    if "observation_hash_1" not in col.index_information():
+        col.create_index(
+            "observation_hash",
+            unique=True,
+            partialFilterExpression={"observation_hash": {"$type": "string"}},
+        )
 
-    ops = [
-        ReplaceOne({"observation_hash": r["observation_hash"]}, r, upsert=True)
-        for r in df.to_dict("records")
-    ]
-    res = col.bulk_write(ops, ordered=False)
+    inseres = 0
+    mis_a_jour = 0
+    for i in range(0, len(df), taille_lot):
+        batch = df.iloc[i:i + taille_lot].to_dict("records")
+        ops = [
+            ReplaceOne({"observation_hash": r["observation_hash"]}, r, upsert=True)
+            for r in batch
+        ]
+        res = col.bulk_write(ops, ordered=False)
+        inseres += res.upserted_count
+        mis_a_jour += res.modified_count
 
-    stats = {"inserted": res.upserted_count, "updated": res.modified_count}
+    col.database.client.close()
+    stats = {"inserted": inseres, "updated": mis_a_jour}
     print(f"Silver : {stats['inserted']} ajoutés, {stats['updated']} mis à jour.")
     return stats
 
@@ -90,6 +104,7 @@ def marquer_traites(hashes, taille_lot=10000):
             {"observation_hash": {"$in": hashes[i:i + taille_lot]}},
             {"$set": {"processed_at": maintenant}},
         )
+    col.database.client.close()
 
 def charger_gold(stats):
     if stats:
@@ -109,4 +124,5 @@ def charger_gold(stats):
                 {"$set": doc},
                 upsert=True,
             )
+        col.database.client.close()
         print(f"{len(stats)} statistiques enregistrées dans gold_stats.")

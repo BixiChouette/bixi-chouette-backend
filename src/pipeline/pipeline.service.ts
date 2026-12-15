@@ -139,7 +139,12 @@ export class PipelineService implements OnModuleInit {
 
   // Lance pipeline.py et renvoie le résultat lu dans sa sortie
   private spawnPython(): Promise<Record<string, unknown> | null> {
-    const rawPythonBin = this.config.get<string>('PYTHON_BIN', 'python3');
+    const defaultPythonBin =
+      process.platform === 'win32' ? 'python' : 'python3';
+    const rawPythonBin = this.config.get<string>(
+      'PYTHON_BIN',
+      defaultPythonBin,
+    );
     // Si PYTHON_BIN est un chemin relatif (ex. python-pipeline\.venv\...), on le résout depuis la racine du projet
     const pythonBin =
       rawPythonBin.includes('/') || rawPythonBin.includes('\\')

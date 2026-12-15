@@ -10,10 +10,8 @@ load_dotenv()
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 def ingest_bronze(chemin=None) -> pd.DataFrame:
-    limit = os.getenv("OBSERVATION_LIMIT", None)
-
-    if limit is not None:
-        limit = int(limit)
+    raw_limit = os.getenv("OBSERVATION_LIMIT")
+    limit = int(raw_limit) if raw_limit and raw_limit.isdigit() else None
 
     if chemin:
         source = chemin
