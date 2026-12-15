@@ -10,8 +10,14 @@ load_dotenv()
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 def ingest_bronze(chemin=None) -> pd.DataFrame:
-    raw_limit = os.getenv("OBSERVATION_LIMIT")
-    limit = int(raw_limit) if raw_limit and raw_limit.isdigit() else None
+    # Limite par defaut a 100 000 lignes si OBSERVATION_LIMIT n'est pas defini
+    raw_limit = (os.getenv("OBSERVATION_LIMIT") or "").strip()
+    if raw_limit.lower() in ("none", "0"):
+        limit = None
+    elif raw_limit.isdigit():
+        limit = int(raw_limit)
+    else:
+        limit = 100000
 
     if chemin:
         source = chemin
