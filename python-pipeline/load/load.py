@@ -56,7 +56,8 @@ def charger_bronze(df: pd.DataFrame, source_file: str):
             erreurs = e.details["writeErrors"]
             if any(err["code"] != 11000 for err in erreurs):  # Filter out duplicate key errors (code 11000); re-raise anything else
                 raise
-            doublons = len(erreurs)
+            inseres += len(batch) - len(erreurs)
+            doublons += len(erreurs)
 
     col.database.client.close()
     print(f"Bronze : {min(i + BATCH_SIZE, len(docs))}/{len(docs)} traités")
@@ -69,13 +70,13 @@ def charger_silver(df: pd.DataFrame, taille_lot=5000):
         return {"inserted": 0, "updated": 0}
 
     col = get_collection("silver_trips")
-    # Index unique partiel : n'echoue pas si d'anciens trajets n'ont pas observation_hash
-    if "observation_hash_1" not in col.index_information():
-        col.create_index(
-            "observation_hash",
-            unique=True,
-            partialFilterExpression={"observation_hash": {"$type": "string"}},
-        )
+    # Index unique sparse : permet EXPRESS_IXSCAN sur observation_hash sans bloquer d'anciens trajets
+    info = col.index_information().get("observation_hash_1")
+    if info and "partialFilterExpression" in info:
+        col.drop_index("observation_hash_1")
+        info = None
+    if not info:
+        col.create_index("observation_hash", unique=True, sparse=True)
 
     inseres = 0
     mis_a_jour = 0
