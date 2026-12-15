@@ -25,7 +25,9 @@ import { UsersModule } from './users/users.module';
       validationSchema: Joi.object({
         MONGODB_URI: Joi.string().required(),
         PORT: Joi.number().default(3000),
-        PYTHON_BIN: Joi.string().default('python3'),
+        PYTHON_BIN: Joi.string().default(
+          process.platform === 'win32' ? 'python' : 'python3',
+        ),
         PIPELINE_TIMEOUT_MS: Joi.number().default(900000),
       }),
     }),

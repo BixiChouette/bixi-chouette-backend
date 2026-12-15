@@ -6,10 +6,9 @@ import traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from ingest.ingest import ingest_bronze
-from extract.extract import extraire_data, extraire_bronze
-from models.dataQuality import DataQuality
+from extract.extract import extraire_bronze
 from transform.clean_silver import nettoyer_vers_silver
-from transform.compute_gold import calculer_gold
+from transform.compute_gold import calculer_gold_depuis_mongo
 from load.load import charger_bronze, charger_silver, charger_gold, marquer_traites
 
 def executer_pipeline():
@@ -26,13 +25,12 @@ def executer_pipeline():
         stats_silver = charger_silver(df_silver_nouveau)
         marquer_traites(df_bronze["observation_hash"])
 
-    # 3. Silver to Gold
-    df_silver = extraire_data(DataQuality.SILVER)
-    if df_silver.empty:
+    # 3. Silver to Gold (lecture par lots sans tout charger en RAM)
+    stats_gold, total_silver = calculer_gold_depuis_mongo()
+    if total_silver == 0:
         print("Aucune donnée dans Silver.")
         return {"bronze": len(df_bronze), "silver": 0, "gold": 0, "bronze_import": stats_bronze, "silver_import": stats_silver}
 
-    stats_gold = calculer_gold(df_silver)
     charger_gold(stats_gold)
 
     print("Pipeline terminé")
@@ -40,7 +38,7 @@ def executer_pipeline():
     # Nombre de lignes traitées à chaque étape, renvoyé à NestJS
     return {
         "bronze": len(df_bronze),
-        "silver": len(df_silver),
+        "silver": total_silver,
         "gold": len(stats_gold),
         "bronze_import": stats_bronze,
         "silver_import": stats_silver,
