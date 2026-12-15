@@ -31,6 +31,20 @@
 $ npm install
 ```
 
+## État du service
+
+![Build](https://github.com/BixiChouette/bixi-chouette-backend/actions/workflows/ci-pipeline.yml/badge.svg)
+
+## Rapport de couverture des tests avec Jest
+
+![](images/Couverture_De_Tests.png)
+
+## Rapport de test de charge avec Artillery ([scripts/load-test.yml](scripts/load-test.yml))
+
+Sur les routes `/auth/login` et `/analytics/kpi`
+
+![](images/Test_De_Charge.png)
+
 ## Compile and run the project
 
 ```bash
