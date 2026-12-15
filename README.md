@@ -31,6 +31,20 @@
 $ npm install
 ```
 
+## État du service
+
+![Build](https://github.com/BixiChouette/bixi-chouette-backend/actions/workflows/ci-pipeline.yml/badge.svg)
+
+## Rapport de couverture des tests avec Jest
+
+![](images/Couverture_De_Tests.png)
+
+## Rapport de test de charge avec Artillery ([scripts/load-test.yml](scripts/load-test.yml))
+
+Sur les routes `/auth/login` et `/analytics/kpi`
+
+![](images/Test_De_Charge.png)
+
 ## Compile and run the project
 
 ```bash
@@ -56,6 +70,20 @@ $ npm run test:e2e
 # test coverage
 $ npm run test:cov
 ```
+
+## API documentation
+
+The Swagger UI and OpenAPI JSON are available without authentication at
+`/api/docs` and `/api/docs-json`. Keep these routes enabled on Render for the
+school project.
+
+After changing API routes, regenerate the Postman import file with:
+
+```bash
+npm run export:openapi
+```
+
+Import `docs/openapi.json` into Postman using **Import → File**.
 
 ## Deployment
 

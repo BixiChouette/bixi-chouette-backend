@@ -1,0 +1,35 @@
+import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import * as bcrypt from 'bcryptjs';
+import { UserDocument } from '../schemas/user.schema';
+import { UsersService } from '../users/users.service';
+import { Payload } from './model/payload.model';
+
+@Injectable()
+export class AuthService {
+  constructor(
+    private readonly jwtService: JwtService,
+    private readonly usersService: UsersService,
+  ) {}
+
+  // Valider un utilisateur
+  async validateUser(email: string, password: string): Promise<UserDocument> {
+    const user = await this.usersService.findOneUserByEmail({ email: email });
+
+    if (!(await bcrypt.compare(password, user.password))) {
+      throw new UnauthorizedException('Invalid password');
+    }
+
+    return user;
+  }
+
+  // Générer un JWT
+  async login(user: UserDocument) {
+    const payload: Payload = {
+      sub: user.id,
+      email: user.email,
+      isAdmin: user.isAdmin,
+    };
+    return { access_token: this.jwtService.sign(payload) };
+  }
+}

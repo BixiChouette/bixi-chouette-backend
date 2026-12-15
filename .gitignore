@@ -17,6 +17,7 @@ lerna-debug.log*
 
 # Tests
 /coverage
+*/coverage
 /.nyc_output
 
 # IDEs and editors
@@ -45,6 +46,15 @@ lerna-debug.log*
 # temp directory
 .temp
 .tmp
+
+# Large data files
+/data/
+*.csv
+
+# Python
+__pycache__/
+*.pyc
+.venv/
 
 # Runtime data
 pids
