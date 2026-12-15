@@ -59,17 +59,22 @@ export class ObservationsService {
       filtre.start_time = plage;
     }
 
-    // Le filtre, le tri et la pagination se font dans MongoDB :
+    // Sans filtre, estimatedDocumentCount() evite de parcourir toute la collection
+    const sansFiltre = Object.keys(filtre).length === 0;
+
+    // Le filtre, le tri (index start_time: -1) et la pagination se font dans MongoDB :
     // seule la page demandée est chargée en mémoire, pas toute la collection.
     const [data, totalItems] = await Promise.all([
       this.silverModel
         .find(filtre)
-        .sort({ _id: 1 })
+        .sort({ start_time: -1 })
         .skip((numero - 1) * taille)
         .limit(taille)
         .lean()
         .exec(),
-      this.silverModel.countDocuments(filtre).exec(),
+      sansFiltre
+        ? this.silverModel.estimatedDocumentCount().exec()
+        : this.silverModel.countDocuments(filtre).exec(),
     ]);
 
     const totalPages = Math.ceil(totalItems / taille);
