@@ -1,0 +1,22 @@
+config:
+  target: "{{ $processEnvironment.TARGET }}"
+  phases:
+    - duration: 30
+      arrivalRate: 1
+      name: Simple load
+
+scenarios:
+  - name: Create User - Login - KPI
+    flow:
+      - post:
+          url: /api/v1/auth/login
+          json:
+            email: "users@mail.com"
+            password: "secret"
+          capture:
+            - json: "$.access_token"
+              as: token
+      - get:
+          url: /api/v1/analytics/kpi
+          headers:
+            Authorization: "Bearer {{ token }}"

@@ -1,12 +1,15 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { IsEmail, IsNotEmpty, IsString } from 'class-validator';
 
 export class LoginDto {
-    @IsString()
-    @IsEmail()
-    @IsNotEmpty()
-    email!: string;
+  @ApiProperty({ format: 'email', example: 'alex.martin@example.com' })
+  @IsString()
+  @IsEmail()
+  @IsNotEmpty()
+  email!: string;
 
-    @IsString()
-    @IsNotEmpty()
-    password!: string;
+  @ApiProperty({ example: 'example-password' })
+  @IsString()
+  @IsNotEmpty()
+  password!: string;
 }

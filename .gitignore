@@ -17,6 +17,7 @@ lerna-debug.log*
 
 # Tests
 /coverage
+*/coverage
 /.nyc_output
 
 # IDEs and editors
@@ -53,6 +54,7 @@ lerna-debug.log*
 # Python
 __pycache__/
 *.pyc
+.venv/
 
 # Runtime data
 pids
