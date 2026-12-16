@@ -1,26 +1,40 @@
 # Backend Bixi Chouette
 
-Backend NestJS permettant d'importer, stocker et analyser les trajets BIXI. Il utilise MongoDB pour les couches Bronze, Silver et Gold, ainsi qu'un pipeline Python pour nettoyer les données et produire les statistiques.
+API NestJS pour la collecte, le nettoyage et l'analyse des trajets BIXI de Montréal.
+
+Le backend expose une API REST sécurisée par JWT, stocke les données dans MongoDB et orchestre un pipeline ETL Python :
+
+- **Bronze** : données brutes importées depuis un fichier CSV ;
+- **Silver** : trajets nettoyés et normalisés ;
+- **Gold** : indicateurs agrégés utilisés par le tableau de bord ;
+- **MongoDB** : collections `bronze_trips`, `silver_trips`, `gold_stats`, `users` et `pipeline_runs`.
 
 ## Fonctionnalités
 
-- API REST avec versionnage des routes
-- Connexion MongoDB avec Mongoose
-- Authentification JWT et rôles administrateur
-- Import CSV dans la collection MongoDB Bronze
-- Pipeline Python pour les collections Silver et Gold
-- Limitation des requêtes et validation globale des données
+- API NestJS versionnée sous `/api/v1`
+- MongoDB/Mongoose
+- Authentification JWT et contrôle des rôles `user` / `admin`
+- Validation globale des requêtes avec `class-validator`
+- Gestion centralisée des erreurs et limitation du débit
+- Pipeline ETL Python exécuté manuellement ou chaque jour à 3 h (heure de Montréal)
+- Documentation Swagger/OpenAPI
+- Tests unitaires, end-to-end et de charge
+- Helmet pour les en-têtes HTTP de sécurité
 
-## Prérequis
+## Technologies
 
-- Node.js 20 ou une version ultérieure
-- npm
-- MongoDB
-- Python 3.10 ou une version ultérieure
+- Node.js 20+
+- NestJS 11
+- MongoDB / Mongoose
+- Python 3.10+
+- pandas, NumPy et PyMongo
+- Jest et Supertest
+- Swagger/OpenAPI
+- Artillery
 
 ## Installation
 
-Installez les dépendances Node.js :
+À partir du dossier `bixi-chouette-backend` :
 
 ```bash
 npm install
@@ -48,21 +62,25 @@ cd python-pipeline
 python -m venv .venv
 ```
 
-Activez l'environnement sous Windows :
+Sous Windows :
 
 ```powershell
 .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+cd ..
 ```
 
-Installez les paquets Python :
+Sous Linux/macOS :
 
 ```bash
+source .venv/bin/activate
 pip install -r requirements.txt
+cd ..
 ```
 
 ## Configuration
 
-Copiez le fichier d'environnement exemple et remplacez les valeurs fictives :
+Copiez le fichier d'exemple :
 
 ```bash
 cp .env.example .env
@@ -74,20 +92,30 @@ Sous Windows PowerShell :
 Copy-Item .env.example .env
 ```
 
-Variables disponibles :
+### Variables d'environnement
 
-| Variable | Description | Exemple |
-|---|---|---|
-| `MONGODB_URI` | Chaîne de connexion MongoDB | `mongodb://localhost:27017/bixi_chouette` |
-| `PORT` | Port du serveur NestJS | `3000` |
-| `JWT_SECRET` | Secret utilisé pour signer les jetons JWT | `changez-ce-secret` |
-| `EXPIRES_IN` | Durée de validité du jeton JWT | `1h` |
+| Variable | Obligatoire | Description | Exemple |
+|---|---:|---|---|
+| `MONGODB_URI` | Oui | URI MongoDB utilisée par NestJS et Python | `mongodb+srv://user:password@cluster/bixi_chouette` |
+| `JWT_SECRET` | Oui | Secret de signature des jetons JWT | `changez-ce-secret` |
+| `EXPIRES_IN` | Oui | Durée de validité des jetons | `1h` |
+| `PORT` | Non | Port HTTP du backend | `3000` |
+| `NODE_ENV` | Non | Valeur `production` pour désactiver les index automatiques | `development` |
+| `PYTHON_BIN` | Non | Exécutable Python utilisé pour lancer le pipeline | `.venv/Scripts/python.exe` ou `python3` |
+| `PIPELINE_TIMEOUT_MS` | Non | Délai maximal d'une exécution | `900000` |
+| `PIPELINE_ENABLED` | Non | Désactive le pipeline si sa valeur est `false` | `true` |
+| `OBSERVATION_LIMIT` | Non | Nombre maximum de lignes CSV importées ; `none` ou `0` pour aucune limite | `100000` |
+| `BIXI_CSV_URL` | Non | Fichier CSV local ou URL distante (Azure Storage) | `./data/bixi.csv` |
+| `CSV_FILE` | Non | Nom du fichier enregistré comme source dans MongoDB | `bixi.csv` |
+| `TARGET` | Non | URL cible utilisée par Artillery | `http://localhost:3000` |
 
-MongoDB doit contenir ou créer la base de données `bixi_chouette`.
+Un exemple complet est disponible dans [`.env.example`](.env.example).
 
-## Démarrage du backend
+Pour MongoDB Atlas, la chaîne de connexion doit contenir la base `bixi_chouette` ou un nom de base correspondant aux attentes de l'application.
 
-Mode développement avec surveillance des fichiers :
+## Démarrage
+
+Développement avec rechargement automatique :
 
 ```bash
 npm run start:dev
@@ -118,66 +146,116 @@ npm run build       # Compiler pour la production
 npm run start:prod  # Exécuter le serveur compilé
 ```
 
-## Importation des données CSV
+Le fichier généré est enregistré dans [`docs/openapi.json`](docs/openapi.json).
 
-Placez le fichier CSV BIXI dans `data/bixi.csv`, puis lancez :
+## Routes principales
 
-```bash
-npm run import:csv
+Toutes les routes ci-dessous sont préfixées par `/api/v1`.
+
+| Méthode | Route | Accès | Description |
+|---|---|---|---|
+| `GET` | `/` | Public | Vérification de disponibilité de l'API |
+| `POST` | `/auth/login` | Public | Authentification et obtention d'un JWT |
+| `GET` | `/auth/profile` | JWT | Profil de l'utilisateur connecté |
+| `POST` | `/users` | Public | Création d'un utilisateur |
+| `GET` | `/users?email=...` | Admin | Recherche d'un utilisateur par adresse courriel |
+| `GET` | `/observations` | JWT | Liste paginée des observations Silver |
+| `GET` | `/observations/:id` | JWT | Observation Silver par identifiant |
+| `POST` | `/observations` | Admin | Création d'une observation |
+| `PATCH` | `/observations/:id` | Admin | Modification d'une observation |
+| `DELETE` | `/observations/:id` | Admin | Suppression d'une observation |
+| `GET` | `/analytics/kpi` | Utilisateur ou admin | Indicateurs métiers Gold |
+| `GET` | `/analytics/charts` | Utilisateur ou admin | Données formatées pour les graphiques |
+| `GET` | `/admin/health` | Admin | Santé MongoDB et volume des données |
+| `POST` | `/admin/pipeline/run` | Admin | Démarrage manuel du pipeline ETL |
+| `GET` | `/admin/pipeline/runs` | Admin | Les 20 dernières exécutions du pipeline |
+| `GET` | `/admin/pipeline/runs/:id` | Admin | Détails d'une exécution |
+
+Les routes protégées utilisent l'en-tête :
+
+```http
+Authorization: Bearer <jeton>
 ```
 
-Le script importe jusqu'à 100 000 lignes dans la collection `bronze_trips`. Si le fichier est introuvable, l'importation est ignorée.
+## Pipeline ETL
 
-## Exécution du pipeline Python
+Le pipeline Python est lancé par le backend avec `PYTHON_BIN`. Il s'exécute depuis le dossier `python-pipeline` et doit recevoir les mêmes variables d'environnement que NestJS, notamment `MONGODB_URI`.
 
-Une fois les données Bronze importées, lancez le pipeline depuis la racine du projet :
+Exécution directe :
 
 ```bash
 python python-pipeline/pipeline.py
 ```
 
-Le pipeline lit `bronze_trips`, écrit les données nettoyées dans `silver_trips`, puis produit les statistiques agrégées dans `gold_stats`.
+Sous Windows, avec l'environnement virtuel :
 
-Le pipeline Python actuel se connecte directement à `mongodb://localhost:27017`. Il nécessite donc une instance MongoDB locale, sauf si les fichiers `python-pipeline/extract/extract.py` et `python-pipeline/load/load.py` sont configurés avec la même connexion que le backend NestJS.
+```powershell
+python-pipeline\.venv\Scripts\python.exe -u python-pipeline\pipeline.py
+```
 
-## Routes de l'API
+Le pipeline peut être déclenché :
 
-Toutes les routes utilisent le préfixe global `/api/v1`.
+- manuellement, via `POST /api/v1/admin/pipeline/run` ;
+- automatiquement, à 3 h chaque jour ;
+- directement depuis la ligne de commande.
 
-| Méthode | Route | Description |
-|---|---|---|
-| `GET` | `/` | Réponse de base de l'application |
-| `POST` | `/auth/login` | Authentifier un utilisateur et recevoir un JWT |
-| `GET` | `/auth/profile` | Obtenir le profil de l'utilisateur authentifié |
-| `POST` | `/users` | Créer un utilisateur |
-| `GET` | `/users` | Rechercher un utilisateur ; nécessite un JWT administrateur |
-| `GET` | `/admin/health` | État de la base de données et nombre d'observations Bronze ; nécessite un JWT administrateur |
-| `POST` | `/admin/pipeline/run` | Déclencher le pipeline manuel ; nécessite un JWT administrateur |
+### Source CSV
 
-Les routes protégées nécessitent l'en-tête `Authorization: Bearer <jeton>`.
+Le pipeline lit `BIXI_CSV_URL`. Cette variable peut contenir :
+
+- un chemin local, par exemple `./data/bixi.csv` ;
+- une URL Azure Storage ;
+- une autre URL lisible directement par pandas.
+
+Si `BIXI_CSV_URL` n'est pas définie, le pipeline tente de lire `data/bixi.csv` depuis la racine du backend.
 
 ## Tests
 
 ```bash
-npm run test        # Tests unitaires
-npm run test:e2e    # Tests de bout en bout
-npm run test:cov    # Rapport de couverture
+npm run test         # Tests unitaires
+npm run test:watch   # Tests unitaires en mode surveillance
+npm run test:cov     # Couverture Jest
+npm run test:e2e     # Tests de bout en bout
+npm run test:all     # E2E puis couverture globale
+```
+
+Pour les tests, vous pouvez utiliser MongoDB Memory Server ou fournir `MONGODB_URI` dans `.env.test.local`.
+
+## Test de charge
+
+Le scénario Artillery se trouve dans [`scripts/load-test.yml`](scripts/load-test.yml). Configurez `TARGET` dans `.env`, puis exécutez :
+
+```bash
+npx artillery run scripts/load-test.yml --dotenv .env
 ```
 
 ## Structure du projet
 
 ```text
 src/
-  auth/              Authentification et stratégie JWT
-  users/             Gestion des utilisateurs
-  observations/      Import des données Bronze
-  analytics/         API d'analyse
-  admin/             Santé du système et administration du pipeline
-  database/          Module de base de données
+  admin/             Santé du système et administration
+  analytics/         KPI et données des graphiques
+  auth/              Authentification JWT
+  common/            Filtres, gardes, pagination, pipes et Swagger
+  config/            Configuration de la base de données
+  database/          Module MongoDB
+  observations/      Gestion des observations Silver
+  pipeline/          Déclenchement et historique du pipeline
   schemas/           Schémas Mongoose
+  users/             Gestion des utilisateurs
 python-pipeline/
-  extract/           Extraction des données Bronze
+  ingest/            Import du CSV
+  extract/           Extraction des lignes Bronze
   transform/         Nettoyage Silver et agrégation Gold
   load/              Écriture dans MongoDB
+  models/            Modèles de qualité des données
 test/                Tests Jest de bout en bout
+docs/openapi.json    Spécification OpenAPI
+scripts/load-test.yml
+                     Scénario Artillery
 ```
+
+## Déploiement
+
+Consultez [`README_DEPLOIEMENT.md`](README_DEPLOIEMENT.md) pour les détails Render, Azure Storage et Cloudflare.
+
