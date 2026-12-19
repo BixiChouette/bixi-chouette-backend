@@ -21,7 +21,7 @@ Le serveur de l'API est déployé à l'adresse suivante : https://bixi-chouette-
 
 **Attention** : Les conteneurs fournis par Render, n'ont pas assez de mémoire pour effectuer notre pipeline ETL. Pour résoudre ce problème, nous avons déployé un autre serveur uniquement pour servir cette route : `api/v1/admin/pipeline/run`.
   
-Si vous testez manuellement les routes, assurez-vous de pointer vers `https://satisfaction-dental-forms-detector.trycloudflare.com/api/v1/admin/pipeline/run` uniquement pour cette route.
+Si vous testez manuellement les routes, assurez-vous de pointer vers ` https://philips-std-knock-rich.trycloudflare.com/api/v1/admin/pipeline/run` uniquement pour cette route.
 
 Sinon, utilisez le bouton en bleu `Lancer le pipeline ETL (Python)` dans la section `Tableau de Bord Admin` du frontend (https://bixi-chouette-frontend.onrender.com).
 
